@@ -1,1 +1,87 @@
 @import "tailwindcss";
+
+:root,
+[data-theme="cyber_emerald"],
+.theme-cyber-emerald {
+  --bg-main: #020617;
+  --bg-card: #0f172a;
+  --bg-card-sub: #1e293b;
+  --border-card: #1e293b;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --accent: #10b981;
+  --accent-hover: #059669;
+  --accent-text: #020617;
+  --accent-glow: rgba(16, 185, 129, 0.35);
+}
+
+[data-theme="midnight_indigo"],
+.theme-midnight-indigo {
+  --bg-main: #070913;
+  --bg-card: #0e1326;
+  --bg-card-sub: #171e38;
+  --border-card: #1e2749;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --accent: #6366f1;
+  --accent-hover: #4f46e5;
+  --accent-text: #ffffff;
+  --accent-glow: rgba(99, 102, 241, 0.35);
+}
+
+[data-theme="sunset_gold"],
+.theme-sunset-gold {
+  --bg-main: #0c0a09;
+  --bg-card: #1c1917;
+  --bg-card-sub: #292524;
+  --border-card: #292524;
+  --text-primary: #fafaf9;
+  --text-secondary: #a8a29e;
+  --accent: #f59e0b;
+  --accent-hover: #d97706;
+  --accent-text: #0c0a09;
+  --accent-glow: rgba(245, 158, 11, 0.35);
+}
+
+[data-theme="executive_light"],
+.theme-executive-light {
+  --bg-main: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-card-sub: #f1f5f9;
+  --border-card: #e2e8f0;
+  --text-primary: #0f172a;
+  --text-secondary: #64748b;
+  --accent: #059669;
+  --accent-hover: #047857;
+  --accent-text: #ffffff;
+  --accent-glow: rgba(5, 150, 105, 0.25);
+}
+
+body {
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.bg-theme-main { background-color: var(--bg-main); }
+.bg-theme-card { background-color: var(--bg-card); }
+.bg-theme-sub { background-color: var(--bg-card-sub); }
+.border-theme { border-color: var(--border-card); }
+.text-theme-primary { color: var(--text-primary); }
+.text-theme-secondary { color: var(--text-secondary); }
+.text-theme-accent { color: var(--accent); }
+.bg-theme-accent { background-color: var(--accent); }
+
+/* Printing optimizations */
+@media print {
+  body {
+    background-color: white !important;
+    color: black !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+}

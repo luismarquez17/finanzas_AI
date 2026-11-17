@@ -1,0 +1,157 @@
+<div class="space-y-6">
+  <!-- Report Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-theme no-print">
+    <div>
+      <div class="text-[11px] font-mono uppercase font-bold text-theme-secondary flex items-center gap-2">
+        <span>Reporte Financiero Mensual</span>
+        <span>•</span>
+        <span class="text-theme-accent"><%= l(@month, format: "%B %Y").capitalize %></span>
+      </div>
+      <h1 class="text-xl sm:text-2xl font-black text-theme-primary tracking-tight mt-0.5">
+        Estado de Cuenta • <%= @workspace.name %>
+      </h1>
+      <p class="text-xs text-theme-secondary mt-1">Listo para imprimir en PDF o exportar a Google Sheets</p>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button type="button" 
+              onclick="window.print()" 
+              class="px-4 py-2.5 rounded-xl bg-theme-accent hover:opacity-90 text-slate-950 font-bold text-xs flex items-center gap-2 shadow-lg shadow-emerald-500/20 active:scale-95 transition cursor-pointer">
+        <span>🖨️</span>
+        <span>Imprimir / Guardar PDF</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Google Sheets Sync Banner (No-print) -->
+  <div class="bg-gradient-to-r from-emerald-500/10 via-teal-500/5 to-transparent border border-emerald-500/20 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-xl shrink-0">
+        📊
+      </div>
+      <div>
+        <h4 class="text-xs font-bold text-white">Sincronización con Google Sheets</h4>
+        <p class="text-[11px] text-slate-400">
+          <%= @workspace.google_sheet_id.present? ? "Conectado a tu hoja de cálculo en Google Drive." : "Conexión automática lista con tu cuenta de Google." %>
+        </p>
+      </div>
+    </div>
+
+    <div class="text-xs font-mono text-emerald-400 font-bold">
+      <%= @workspace.auto_sync_sheets ? "✓ Auto-Sync Activo" : "Sync Manual" %>
+    </div>
+  </div>
+
+  <!-- Printable Header (Visible when printed) -->
+  <div class="hidden print-only mb-6">
+    <div class="flex justify-between items-center border-b pb-4">
+      <div>
+        <h1 class="text-2xl font-black text-black">FinanzasAI - Reporte Mensual</h1>
+        <p class="text-sm text-gray-600">Espacio: <%= @workspace.name %> • <%= l(@month, format: "%B %Y").capitalize %></p>
+      </div>
+      <div class="text-right text-xs text-gray-500">
+        <p>Fecha de emisión: <%= l(Time.current, format: "%d/%m/%Y %H:%M") %></p>
+        <p>Tasa del día: 1 USD = <%= @rate %> Bs</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI Summary Row for Print / Preview -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+    <div class="bg-theme-card border border-theme rounded-2xl p-4">
+      <div class="text-[11px] text-theme-secondary mb-1">Sueldo / Fondo Base</div>
+      <div class="text-lg font-black font-mono text-theme-primary">
+        $<%= number_to_currency(@salary, unit: "", precision: 2) %>
+      </div>
+      <div class="text-[10px] text-theme-secondary mt-0.5">≈ <%= number_to_currency(@salary * @rate, unit: "Bs ", precision: 2) %></div>
+    </div>
+
+    <div class="bg-theme-card border border-theme rounded-2xl p-4">
+      <div class="text-[11px] text-theme-secondary mb-1">Total Gastos</div>
+      <div class="text-lg font-black font-mono text-rose-400">
+        $<%= number_to_currency(@total_expense, unit: "", precision: 2) %>
+      </div>
+      <div class="text-[10px] text-theme-secondary mt-0.5">≈ <%= number_to_currency(@total_expense * @rate, unit: "Bs ", precision: 2) %></div>
+    </div>
+
+    <div class="bg-theme-card border border-theme rounded-2xl p-4">
+      <div class="text-[11px] text-theme-secondary mb-1">Total Ingresos Adicionales</div>
+      <div class="text-lg font-black font-mono text-emerald-400">
+        $<%= number_to_currency(@total_income, unit: "", precision: 2) %>
+      </div>
+      <div class="text-[10px] text-theme-secondary mt-0.5">≈ <%= number_to_currency(@total_income * @rate, unit: "Bs ", precision: 2) %></div>
+    </div>
+
+    <div class="bg-theme-card border border-theme rounded-2xl p-4">
+      <div class="text-[11px] text-theme-secondary mb-1">Disponible Restante</div>
+      <% rem = @workspace.salary_remaining(@month) %>
+      <div class="text-lg font-black font-mono <%= rem >= 0 ? 'text-theme-primary' : 'text-rose-400' %>">
+        $<%= number_to_currency(rem, unit: "", precision: 2) %>
+      </div>
+      <div class="text-[10px] text-theme-secondary mt-0.5">≈ <%= number_to_currency(rem * @rate, unit: "Bs ", precision: 2) %></div>
+    </div>
+  </div>
+
+  <!-- Detailed Transactions Table -->
+  <div class="bg-theme-card border border-theme rounded-2xl overflow-hidden shadow-sm">
+    <div class="px-5 py-3.5 border-b border-theme flex items-center justify-between bg-theme-sub/40">
+      <h3 class="text-xs font-bold text-theme-primary uppercase tracking-wider">
+        Detalle de Movimientos (<%= @transactions.count %> registros)
+      </h3>
+      <span class="text-[10px] font-mono text-theme-secondary">Tasa aplicada: 1 USD = <%= @rate %> Bs</span>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-theme-sub text-theme-secondary font-mono text-[10px] uppercase">
+          <tr>
+            <th class="px-4 py-3">Fecha</th>
+            <th class="px-4 py-3">Tipo</th>
+            <th class="px-4 py-3">Categoría</th>
+            <th class="px-4 py-3">Descripción</th>
+            <th class="px-4 py-3 text-right">Monto Original</th>
+            <th class="px-4 py-3 text-right">Base USD</th>
+            <th class="px-4 py-3 text-right">Equivalente Bs</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-theme font-mono">
+          <% if @transactions.any? %>
+            <% @transactions.each do |t| %>
+              <tr class="hover:bg-theme-sub/40 transition">
+                <td class="px-4 py-3 whitespace-nowrap text-theme-secondary text-[11px]">
+                  <%= l(t.occurred_at, format: "%d/%m/%Y %H:%M") %>
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold <%= t.expense? ? 'bg-rose-500/20 text-rose-400' : 'bg-emerald-500/20 text-emerald-400' %>">
+                    <%= t.expense? ? "Gasto" : "Ingreso" %>
+                  </span>
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap font-sans font-medium text-theme-primary">
+                  <%= t.category&.icon %> <%= t.category&.name || "Otros" %>
+                </td>
+                <td class="px-4 py-3 font-sans text-theme-secondary max-w-xs truncate">
+                  <%= t.description.presence || "-" %>
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap text-right font-bold <%= t.expense? ? 'text-rose-400' : 'text-emerald-400' %>">
+                  <%= t.expense? ? "-" : "+" %><%= number_to_currency(t.amount, unit: "#{t.currency} ", precision: 2) %>
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap text-right text-theme-primary font-bold">
+                  $<%= number_to_currency(t.amount_in_base_currency, unit: "", precision: 2) %>
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap text-right text-theme-secondary">
+                  <%= number_to_currency(t.amount_in_base_currency * @rate, unit: "Bs ", precision: 2) %>
+                </td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <td colspan="7" class="px-4 py-8 text-center text-theme-secondary font-sans">
+                No hay movimientos registrados en este período.
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

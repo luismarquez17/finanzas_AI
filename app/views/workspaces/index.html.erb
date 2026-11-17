@@ -1,58 +1,93 @@
-<div class="py-4 space-y-6">
-  <div class="flex items-center justify-between">
-    <h1 class="text-lg font-bold text-white">Espacios y Ajustes</h1>
-    <%= link_to new_workspace_path, class: "flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold hover:bg-emerald-500/20 transition" do %>
-      <span>+ Nuevo</span>
+<div class="space-y-6">
+  <div class="flex items-center justify-between pb-4 border-b border-theme">
+    <div>
+      <h1 class="text-xl font-black text-theme-primary tracking-tight">Espacios y Configuración</h1>
+      <p class="text-xs text-theme-secondary mt-0.5">Administra tus perfiles de finanzas, monedas y preferencias</p>
+    </div>
+    <%= link_to new_workspace_path, class: "flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-theme-accent text-slate-950 text-xs font-bold shadow-md hover:opacity-90 transition" do %>
+      <span>+ Nuevo Espacio</span>
     <% end %>
   </div>
 
   <!-- User info card -->
-  <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5">
-    <div class="flex items-center gap-3">
-      <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-xl font-bold text-slate-950">
-        <%= (current_user.name.presence || current_user.email)[0].upcase %>
-      </div>
-      <div>
-        <div class="text-sm font-bold text-slate-100"><%= current_user.name.presence || "Usuario FinanzasAI" %></div>
-        <div class="text-xs text-slate-400"><%= current_user.email %></div>
-        <div class="mt-1 flex items-center gap-2">
-          <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-slate-800 text-emerald-400 border border-emerald-500/30">
-            Plan: <%= current_user.plan_tier.upcase %>
-          </span>
-          <% if current_user.google_uid.present? %>
-            <span class="text-[10px] text-emerald-400 flex items-center gap-1">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Conectado con Google
+  <div class="bg-theme-card border border-theme rounded-2xl p-5 shadow-sm">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-xl font-bold text-slate-950 shrink-0">
+          <%= (current_user.name.presence || current_user.email)[0].upcase %>
+        </div>
+        <div>
+          <div class="text-sm font-bold text-theme-primary"><%= current_user.name.presence || "Usuario FinanzasAI" %></div>
+          <div class="text-xs text-theme-secondary font-mono"><%= current_user.email %></div>
+          <div class="mt-1 flex items-center gap-2 flex-wrap">
+            <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-theme-sub text-emerald-400 border border-emerald-500/30">
+              Plan: <%= current_user.plan_tier.upcase %>
             </span>
-          <% end %>
+            <% if current_user.google_uid.present? %>
+              <span class="text-[10px] text-emerald-400 flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Conectado con Google
+              </span>
+            <% end %>
+          </div>
         </div>
       </div>
+
+      <!-- Tutorial reset button -->
+      <%= button_to "Ver Tutorial de nuevo", users_reset_onboarding_path, method: :post, class: "px-3.5 py-2 rounded-xl bg-theme-sub border border-theme text-theme-secondary hover:text-white text-xs font-semibold transition" %>
+    </div>
+  </div>
+
+  <!-- Theme selector card -->
+  <div class="bg-theme-card border border-theme rounded-2xl p-5 shadow-sm">
+    <h3 class="text-xs font-bold uppercase tracking-wider text-theme-secondary mb-3">Temas de la Aplicación</h3>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" data-controller="theme">
+      <button type="button" data-action="click->theme#change" data-theme="cyber_emerald" class="p-3 rounded-xl border border-theme bg-slate-950 text-left hover:border-emerald-500 transition">
+        <div class="text-base mb-1">🟢</div>
+        <div class="text-xs font-bold text-white">Cyber Emerald</div>
+        <div class="text-[10px] text-slate-400">Modo oscuro futurista</div>
+      </button>
+
+      <button type="button" data-action="click->theme#change" data-theme="midnight_indigo" class="p-3 rounded-xl border border-theme bg-[#0B0F19] text-left hover:border-indigo-500 transition">
+        <div class="text-base mb-1">🟣</div>
+        <div class="text-xs font-bold text-white">Midnight Indigo</div>
+        <div class="text-[10px] text-slate-400">Azul profundo elegante</div>
+      </button>
+
+      <button type="button" data-action="click->theme#change" data-theme="sunset_gold" class="p-3 rounded-xl border border-theme bg-[#0D0D0D] text-left hover:border-amber-500 transition">
+        <div class="text-base mb-1">🟡</div>
+        <div class="text-xs font-bold text-white">Sunset Gold</div>
+        <div class="text-[10px] text-slate-400">Tonos dorados y ámbar</div>
+      </button>
+
+      <button type="button" data-action="click->theme#change" data-theme="executive_light" class="p-3 rounded-xl border border-theme bg-white text-left hover:border-slate-400 transition">
+        <div class="text-base mb-1">⚪</div>
+        <div class="text-xs font-bold text-slate-900">Executive Light</div>
+        <div class="text-[10px] text-slate-500">Minimalista claro</div>
+      </button>
     </div>
   </div>
 
   <!-- Workspaces list -->
   <div class="space-y-3">
-    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 px-1">Tus Espacios de Trabajo</h2>
+    <h2 class="text-xs font-bold uppercase tracking-wider text-theme-secondary px-1">Tus Espacios de Trabajo</h2>
     <% @workspaces.each do |ws| %>
-      <div class="bg-slate-900 border <%= ws == current_workspace ? 'border-emerald-500/40 bg-emerald-500/[0.02]' : 'border-slate-800' %> rounded-2xl p-4 flex items-center justify-between">
+      <div class="bg-theme-card border <%= ws == current_workspace ? 'border-emerald-500/40 bg-emerald-500/[0.02]' : 'border-theme' %> rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div class="flex items-center gap-2">
-            <span class="font-bold text-sm text-slate-200"><%= ws.name %></span>
+            <span class="font-bold text-sm text-theme-primary"><%= ws.name %></span>
             <% if ws == current_workspace %>
               <span class="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full font-semibold">Activo</span>
             <% end %>
           </div>
-          <div class="text-xs text-slate-400 mt-1">
-            Moneda base: <span class="font-mono text-emerald-400"><%= ws.base_currency %></span> • <%= ws.categories.count %> categorías
+          <div class="text-xs text-theme-secondary mt-1">
+            Moneda base: <span class="font-mono text-emerald-400 font-bold"><%= ws.base_currency %></span> • 
+            Sueldo mensual: <span class="font-mono font-bold">$<%= ws.monthly_salary.to_i %></span> • 
+            <%= ws.categories.count %> categorías
           </div>
-          <% if ws.google_sheet_id.present? %>
-            <div class="text-[11px] text-emerald-400 mt-0.5 flex items-center gap-1">
-              📊 Hoja sincronizada
-            </div>
-          <% end %>
         </div>
 
         <% if ws != current_workspace %>
-          <%= button_to "Activar", switch_workspace_path(ws), method: :post, class: "px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition" %>
+          <%= button_to "Activar Espacio", switch_workspace_path(ws), method: :post, class: "px-4 py-2 rounded-xl bg-theme-sub hover:bg-slate-700/60 text-xs font-bold text-theme-primary transition" %>
         <% end %>
       </div>
     <% end %>

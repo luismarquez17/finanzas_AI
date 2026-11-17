@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_17_214304) do
+ActiveRecord::Schema[8.0].define(version: 2026_11_17_230111) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -73,6 +73,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_17_214304) do
     t.integer "ai_credits_used", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "theme_preference", default: "cyber_emerald", null: false
+    t.boolean "onboarded", default: false, null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["google_uid"], name: "index_users_on_google_uid", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
@@ -86,6 +88,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_17_214304) do
     t.boolean "auto_sync_sheets", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "monthly_salary", precision: 12, scale: 2, default: "0.0", null: false
+    t.datetime "currency_rate_updated_at"
     t.index ["user_id", "name"], name: "index_workspaces_on_user_id_and_name"
     t.index ["user_id"], name: "index_workspaces_on_user_id"
   end
