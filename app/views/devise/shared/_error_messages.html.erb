@@ -1,0 +1,10 @@
+<% if resource.errors.any? %>
+  <div class="p-3 mb-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+    <div class="font-semibold mb-1">Por favor corrige los siguientes errores:</div>
+    <ul class="list-disc list-inside space-y-0.5">
+      <% resource.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

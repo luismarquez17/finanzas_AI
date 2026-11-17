@@ -1,0 +1,91 @@
+# frozen_string_literal: true
+
+class User < ApplicationRecord
+  devise :database_authenticatable, :registerable,
+         :recoverable, :rememberable, :validatable,
+         :omniauthable, omniauth_providers: %i[google_oauth2]
+
+  enum :plan_tier, { free: 0, lifetime: 1, pro: 2 }, default: :free
+
+  has_many :workspaces, dependent: :destroy
+  has_many :categories, through: :workspaces
+  has_many :transactions, through: :workspaces
+
+  after_create :provision_default_workspace
+
+  DEFAULT_CATEGORIES = [
+    { name: "Comida",     icon: "🍔", color: "#EF4444", monthly_budget: 300.0 },
+    { name: "Transporte", icon: "🚗", color: "#F59E0B", monthly_budget: 100.0 },
+    { name: "Hogar",      icon: "🏠", color: "#3B82F6", monthly_budget: 400.0 },
+    { name: "Salud",      icon: "💊", color: "#10B981", monthly_budget: 80.0 },
+    { name: "Ocio",       icon: "🎬", color: "#8B5CF6", monthly_budget: 100.0 },
+    { name: "Servicios",  icon: "💡", color: "#06B6D4", monthly_budget: 120.0 },
+    { name: "Compras",    icon: "🛍️", color: "#EC4899", monthly_budget: 150.0 },
+    { name: "Otros",      icon: "📦", color: "#6B7280", monthly_budget: 50.0 }
+  ].freeze
+
+  def self.from_omniauth(auth)
+    user = find_by(google_uid: auth.uid) || find_by(email: auth.info.email) || new
+
+    user.email = auth.info.email
+    user.name = auth.info.name.presence || auth.info.email.split("@").first.humanize
+    user.google_uid = auth.uid
+    user.password = Devise.friendly_token[0, 20] if user.new_record?
+
+    # Token updates
+    user.google_access_token = auth.credentials.token
+    user.google_refresh_token = auth.credentials.refresh_token if auth.credentials.refresh_token.present?
+    user.google_token_expires_at = Time.at(auth.credentials.expires_at) if auth.credentials.expires_at.present?
+
+    user.save!
+    user
+  end
+
+  def default_workspace
+    workspaces.find_by(name: "Personal") || workspaces.first
+  end
+
+  def google_token_valid?
+    google_access_token.present? && google_token_expires_at.present? && google_token_expires_at > Time.current
+  end
+
+  def refresh_google_token_if_needed!
+    return google_access_token if google_token_valid?
+    return nil unless google_refresh_token.present?
+
+    require "googleauth"
+    client_id = ENV["GOOGLE_CLIENT_ID"]
+    client_secret = ENV["GOOGLE_CLIENT_SECRET"]
+    return nil unless client_id.present? && client_secret.present?
+
+    client = Signet::OAuth2::Client.new(
+      token_credential_uri: "https://oauth2.googleapis.com/token",
+      client_id: client_id,
+      client_secret: client_secret,
+      refresh_token: google_refresh_token
+    )
+    new_token = client.fetch_access_token!
+    update!(
+      google_access_token: new_token["access_token"],
+      google_token_expires_at: Time.current + new_token["expires_in"].to_i.seconds
+    )
+    google_access_token
+  rescue StandardError => e
+    Rails.logger.error("Failed to refresh Google token for User #{id}: #{e.message}")
+    nil
+  end
+
+  private
+
+  def provision_default_workspace
+    workspace = workspaces.create!(
+      name: "Personal",
+      base_currency: "USD",
+      auto_sync_sheets: true
+    )
+
+    DEFAULT_CATEGORIES.each do |cat|
+      workspace.categories.create!(cat)
+    end
+  end
+end

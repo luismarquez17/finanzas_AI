@@ -1,0 +1,39 @@
+# frozen_string_literal: true
+
+class Transaction < ApplicationRecord
+  belongs_to :workspace
+  belongs_to :category, optional: true
+
+  enum :transaction_type, { expense: 0, income: 1 }, default: :expense
+  enum :source, { manual: 0, voice_ai: 1, text_ai: 2, receipt_ai: 3 }, default: :manual
+
+  validates :amount, presence: true, numericality: { greater_than: 0 }
+  validates :currency, presence: true
+  validates :exchange_rate, presence: true, numericality: { greater_than: 0 }
+  validates :amount_in_base_currency, presence: true, numericality: { greater_than_or_equal_to: 0 }
+  validates :occurred_at, presence: true
+
+  before_validation :set_defaults_and_base_amount
+
+  scope :chronological, -> { order(occurred_at: :desc, created_at: :desc) }
+  scope :this_month, -> { where(occurred_at: Time.current.beginning_of_month..Time.current.end_of_month) }
+
+  private
+
+  def set_defaults_and_base_amount
+    self.occurred_at ||= Time.current
+    return unless workspace
+
+    self.currency ||= workspace.base_currency
+
+    if currency.to_s.upcase == workspace.base_currency.to_s.upcase
+      self.exchange_rate = 1.0
+      self.amount_in_base_currency = amount
+    elsif amount_in_base_currency.blank? || amount_in_base_currency.zero?
+      # If exchange rate is given (e.g., from_currency to base_currency):
+      # e.g., 50 VES with rate 50 VES/USD => 1 USD
+      rate = exchange_rate.presence || 1.0
+      self.amount_in_base_currency = (amount / rate).round(2)
+    end
+  end
+end

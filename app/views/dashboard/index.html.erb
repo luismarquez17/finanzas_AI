@@ -1,0 +1,171 @@
+<div class="space-y-6 pt-2">
+  <!-- Month Navigator & Summary Card -->
+  <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800/80 border border-slate-800 rounded-3xl p-5 shadow-xl relative overflow-hidden">
+    <div class="absolute -right-8 -top-8 w-32 h-32 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+    <div class="flex items-center justify-between text-xs text-slate-400 mb-3">
+      <span class="font-medium uppercase tracking-wider">Balance del Mes</span>
+      <span class="text-slate-300 font-medium">
+        <%= l(@month, format: "%B %Y").capitalize %>
+      </span>
+    </div>
+
+    <!-- Hero Balance -->
+    <div class="mb-5">
+      <div class="text-3xl sm:text-4xl font-black tracking-tight <%= @net_balance >= 0 ? 'text-white' : 'text-rose-400' %>">
+        <%= number_to_currency(@net_balance, unit: "#{@workspace.base_currency} ", precision: 2) %>
+      </div>
+      <div class="text-xs text-slate-400 mt-0.5">
+        Moneda Base: <strong class="text-emerald-400 font-mono"><%= @workspace.base_currency %></strong>
+      </div>
+    </div>
+
+    <!-- Income & Expense Grid -->
+    <div class="grid grid-cols-2 gap-3 pt-3 border-t border-slate-800/80">
+      <div class="bg-slate-950/40 rounded-2xl p-3 border border-slate-800/40">
+        <div class="flex items-center gap-1.5 text-xs text-emerald-400 mb-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+          </svg>
+          <span class="font-medium">Ingresos</span>
+        </div>
+        <div class="text-base font-bold text-slate-100">
+          <%= number_to_currency(@total_income, unit: "#{@workspace.base_currency} ", precision: 2) %>
+        </div>
+      </div>
+
+      <div class="bg-slate-950/40 rounded-2xl p-3 border border-slate-800/40">
+        <div class="flex items-center gap-1.5 text-xs text-rose-400 mb-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+          </svg>
+          <span class="font-medium">Gastos</span>
+        </div>
+        <div class="text-base font-bold text-slate-100">
+          <%= number_to_currency(@total_expense, unit: "#{@workspace.base_currency} ", precision: 2) %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Presupuesto General -->
+    <% if @total_budget > 0 %>
+      <div class="mt-4 pt-3 border-t border-slate-800/60">
+        <div class="flex justify-between items-center text-xs mb-1.5">
+          <span class="text-slate-400">Presupuesto mensual</span>
+          <span class="font-mono text-slate-300 font-semibold">
+            <%= number_to_currency(@total_expense, unit: "$", precision: 0) %> / <%= number_to_currency(@total_budget, unit: "$", precision: 0) %>
+          </span>
+        </div>
+        <% percentage = [((@total_expense / @total_budget) * 100).round, 100].min %>
+        <div class="w-full bg-slate-950 rounded-full h-2 overflow-hidden border border-slate-800">
+          <div class="h-full rounded-full transition-all duration-500 <%= percentage >= 90 ? 'bg-rose-500' : (percentage >= 70 ? 'bg-amber-400' : 'bg-emerald-500') %>"
+               style="width: <%= percentage %>%;"></div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Botones de Acción Rápida -->
+  <div class="grid grid-cols-2 gap-3">
+    <%= link_to new_transaction_path(type: "expense"), class: "flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-rose-500/40 text-slate-200 transition active:scale-95 group shadow-sm" do %>
+      <span class="w-7 h-7 rounded-full bg-rose-500/10 text-rose-400 flex items-center justify-center text-sm font-bold group-hover:bg-rose-500 group-hover:text-white transition">−</span>
+      <span class="text-xs font-semibold">Registrar Gasto</span>
+    <% end %>
+
+    <%= link_to new_transaction_path(type: "income"), class: "flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 text-slate-200 transition active:scale-95 group shadow-sm" do %>
+      <span class="w-7 h-7 rounded-full bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-sm font-bold group-hover:bg-emerald-500 group-hover:text-slate-950 transition">+</span>
+      <span class="text-xs font-semibold">Registrar Ingreso</span>
+    <% end %>
+  </div>
+
+  <!-- Categorías y Presupuesto -->
+  <div>
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="text-sm font-bold text-slate-200 tracking-tight">Presupuesto por Categoría</h2>
+      <%= link_to "Ver todas", categories_path, class: "text-xs text-emerald-400 hover:underline font-medium" %>
+    </div>
+
+    <div class="space-y-2.5">
+      <% @categories.each do |cat| %>
+        <% spent = cat.spent_this_month(@month) %>
+        <% progress = cat.budget_percentage(@month) %>
+        <div class="bg-slate-900/70 border border-slate-800/80 rounded-2xl p-3.5 hover:border-slate-700 transition">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl p-1.5 rounded-xl bg-slate-800/80"><%= cat.icon.presence || "🏷️" %></span>
+              <div>
+                <div class="text-xs font-bold text-slate-200"><%= cat.name %></div>
+                <div class="text-[11px] text-slate-400">
+                  Presupuesto: <%= number_to_currency(cat.monthly_budget, unit: "#{@workspace.base_currency} ", precision: 0) %>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-right">
+              <div class="text-xs font-bold font-mono <%= cat.over_budget?(@month) ? 'text-rose-400' : 'text-slate-200' %>">
+                <%= number_to_currency(spent, unit: "#{@workspace.base_currency} ", precision: 2) %>
+              </div>
+              <div class="text-[10px] text-slate-500 font-mono">
+                <%= progress %>%
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <% if cat.monthly_budget.positive? %>
+            <div class="w-full bg-slate-950 rounded-full h-1.5 overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-500 <%= cat.over_budget?(@month) ? 'bg-rose-500' : (progress >= 80 ? 'bg-amber-400' : 'bg-emerald-500') %>"
+                   style="width: <%= [progress, 100].min %>%;"></div>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Movimientos Recientes -->
+  <div>
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="text-sm font-bold text-slate-200 tracking-tight">Movimientos Recientes</h2>
+      <%= link_to "Ver todos", transactions_path, class: "text-xs text-emerald-400 hover:underline font-medium" %>
+    </div>
+
+    <% if @recent_transactions.any? %>
+      <div class="space-y-2">
+        <% @recent_transactions.each do |t| %>
+          <div class="bg-slate-900/70 border border-slate-800/80 rounded-2xl p-3 flex items-center justify-between hover:border-slate-700 transition">
+            <div class="flex items-center gap-3">
+              <span class="text-xl p-2 rounded-xl bg-slate-800/80"><%= t.category&.icon.presence || "💰" %></span>
+              <div>
+                <div class="text-xs font-semibold text-slate-200">
+                  <%= t.description.presence || t.category&.name || "Sin descripción" %>
+                </div>
+                <div class="text-[10px] text-slate-500">
+                  <%= l(t.occurred_at, format: "%d %b %H:%M") %> • 
+                  <span class="font-mono"><%= t.source.humanize %></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-right">
+              <div class="text-xs font-bold font-mono <%= t.expense? ? 'text-rose-400' : 'text-emerald-400' %>">
+                <%= t.expense? ? "-" : "+" %><%= number_to_currency(t.amount, unit: "#{t.currency} ", precision: 2) %>
+              </div>
+              <% if t.currency != @workspace.base_currency %>
+                <div class="text-[10px] text-slate-500 font-mono">
+                  ≈ <%= number_to_currency(t.amount_in_base_currency, unit: "#{@workspace.base_currency} ", precision: 2) %>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="text-center py-8 px-4 rounded-3xl bg-slate-900/40 border border-slate-800/60">
+        <div class="text-3xl mb-2">🍃</div>
+        <p class="text-xs font-semibold text-slate-300">No hay movimientos registrados este mes</p>
+        <p class="text-[11px] text-slate-500 mt-1">Usa el micrófono central o el botón superior para tu primer gasto</p>
+      </div>
+    <% end %>
+  </div>
+</div>

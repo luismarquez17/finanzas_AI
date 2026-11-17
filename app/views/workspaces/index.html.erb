@@ -1,0 +1,60 @@
+<div class="py-4 space-y-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-lg font-bold text-white">Espacios y Ajustes</h1>
+    <%= link_to new_workspace_path, class: "flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold hover:bg-emerald-500/20 transition" do %>
+      <span>+ Nuevo</span>
+    <% end %>
+  </div>
+
+  <!-- User info card -->
+  <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-xl font-bold text-slate-950">
+        <%= (current_user.name.presence || current_user.email)[0].upcase %>
+      </div>
+      <div>
+        <div class="text-sm font-bold text-slate-100"><%= current_user.name.presence || "Usuario FinanzasAI" %></div>
+        <div class="text-xs text-slate-400"><%= current_user.email %></div>
+        <div class="mt-1 flex items-center gap-2">
+          <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-slate-800 text-emerald-400 border border-emerald-500/30">
+            Plan: <%= current_user.plan_tier.upcase %>
+          </span>
+          <% if current_user.google_uid.present? %>
+            <span class="text-[10px] text-emerald-400 flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Conectado con Google
+            </span>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Workspaces list -->
+  <div class="space-y-3">
+    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 px-1">Tus Espacios de Trabajo</h2>
+    <% @workspaces.each do |ws| %>
+      <div class="bg-slate-900 border <%= ws == current_workspace ? 'border-emerald-500/40 bg-emerald-500/[0.02]' : 'border-slate-800' %> rounded-2xl p-4 flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-sm text-slate-200"><%= ws.name %></span>
+            <% if ws == current_workspace %>
+              <span class="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full font-semibold">Activo</span>
+            <% end %>
+          </div>
+          <div class="text-xs text-slate-400 mt-1">
+            Moneda base: <span class="font-mono text-emerald-400"><%= ws.base_currency %></span> • <%= ws.categories.count %> categorías
+          </div>
+          <% if ws.google_sheet_id.present? %>
+            <div class="text-[11px] text-emerald-400 mt-0.5 flex items-center gap-1">
+              📊 Hoja sincronizada
+            </div>
+          <% end %>
+        </div>
+
+        <% if ws != current_workspace %>
+          <%= button_to "Activar", switch_workspace_path(ws), method: :post, class: "px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition" %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>

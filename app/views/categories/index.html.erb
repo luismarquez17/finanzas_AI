@@ -1,0 +1,37 @@
+<div class="py-4 space-y-4">
+  <div class="flex items-center justify-between">
+    <h1 class="text-lg font-bold text-white">Categorías y Presupuestos</h1>
+    <%= link_to new_category_path, class: "flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold hover:bg-emerald-500/20 transition" do %>
+      <span>+ Nueva</span>
+    <% end %>
+  </div>
+
+  <div class="space-y-2.5">
+    <% @categories.each do |cat| %>
+      <% spent = cat.spent_this_month(@month) %>
+      <% progress = cat.budget_percentage(@month) %>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span class="text-2xl p-2 rounded-xl bg-slate-800/80"><%= cat.icon.presence || "🏷️" %></span>
+          <div>
+            <div class="text-sm font-bold text-slate-200"><%= cat.name %></div>
+            <div class="text-xs text-slate-400">
+              Gastado este mes: <span class="font-mono text-slate-300"><%= number_to_currency(spent, unit: "#{@workspace.base_currency} ", precision: 2) %></span>
+            </div>
+            <div class="text-[11px] text-slate-500">
+              Presupuesto: <%= number_to_currency(cat.monthly_budget, unit: "#{@workspace.base_currency} ", precision: 0) %>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <%= link_to edit_category_path(cat), class: "p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition" do %>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+            </svg>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

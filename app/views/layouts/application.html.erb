@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-950">
+  <head>
+    <title>FinanzasAI - Control Financiero Inteligente</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0F172A">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="FinanzasAI">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/service-worker.js').catch(() => {});
+        });
+      }
+    </script>
+    <style>
+      /* Safe area insets for notched iPhones and Android devices */
+      .pb-safe { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+      .pt-safe { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+      .bottom-safe { bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+    </style>
+  </head>
+
+  <body class="h-full bg-slate-950 text-slate-100 font-sans antialiased selection:bg-emerald-500 selection:text-white flex flex-col justify-between">
+    <% if user_signed_in? %>
+      <!-- Header Superior Mobile-First -->
+      <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800/80 px-4 pt-safe pb-3">
+        <div class="max-w-md mx-auto flex items-center justify-between">
+          <!-- Workspace Switcher -->
+          <div class="relative" data-controller="dropdown">
+            <button type="button" 
+                    onclick="document.getElementById('workspace-menu').classList.toggle('hidden')"
+                    class="flex items-center gap-2 bg-slate-800/80 hover:bg-slate-800 border border-slate-700/60 rounded-xl px-3 py-1.5 transition active:scale-95 text-left">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span class="font-semibold text-sm text-slate-200 tracking-tight">
+                <%= current_workspace&.name || "Espacio" %>
+              </span>
+              <span class="text-xs px-1.5 py-0.5 rounded bg-slate-700/80 text-emerald-400 font-mono font-medium">
+                <%= current_workspace&.base_currency || "USD" %>
+              </span>
+              <svg class="w-4 h-4 text-slate-400 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            <!-- Dropdown Menu -->
+            <div id="workspace-menu" class="hidden absolute left-0 mt-2 w-56 bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-2 z-50">
+              <div class="text-[11px] font-medium tracking-wider uppercase text-slate-400 px-3 py-1.5">
+                Tus Espacios
+              </div>
+              <% available_workspaces.each do |ws| %>
+                <%= button_to switch_workspace_path(ws), method: :post, class: "w-full text-left flex items-center justify-between px-3 py-2 rounded-xl text-sm transition #{ws == current_workspace ? 'bg-emerald-500/10 text-emerald-400 font-semibold border border-emerald-500/20' : 'text-slate-300 hover:bg-slate-800'}" do %>
+                  <span><%= ws.name %></span>
+                  <span class="text-xs opacity-75 font-mono"><%= ws.base_currency %></span>
+                <% end %>
+              <% end %>
+              <div class="border-t border-slate-800 my-1"></div>
+              <%= link_to new_workspace_path, class: "flex items-center gap-2 px-3 py-2 text-xs font-medium text-emerald-400 hover:bg-slate-800 rounded-xl transition" do %>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Crear nuevo espacio</span>
+              <% end %>
+            </div>
+          </div>
+
+          <!-- Brand & User Profile -->
+          <div class="flex items-center gap-3">
+            <span class="hidden sm:inline-block text-xs uppercase px-2 py-0.5 rounded-full font-bold tracking-wider <%= current_user.plan_tier == 'pro' ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : (current_user.plan_tier == 'lifetime' ? 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/30' : 'bg-slate-800 text-slate-400') %>">
+              <%= current_user.plan_tier.upcase %>
+            </span>
+            <%= button_to destroy_user_session_path, method: :delete, class: "p-2 text-slate-400 hover:text-rose-400 transition rounded-xl hover:bg-slate-800", title: "Cerrar sesión" do %>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+            <% end %>
+          </div>
+        </div>
+      </header>
+    <% end %>
+
+    <!-- Alertas Flash -->
+    <div class="max-w-md mx-auto w-full px-4 pt-2">
+      <% if notice.present? %>
+        <div class="mb-3 px-4 py-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-sm flex items-center justify-between shadow-lg">
+          <span><%= notice %></span>
+          <button onclick="this.parentElement.remove()" class="text-emerald-400 hover:text-white">&times;</button>
+        </div>
+      <% end %>
+      <% if alert.present? %>
+        <div class="mb-3 px-4 py-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-sm flex items-center justify-between shadow-lg">
+          <span><%= alert %></span>
+          <button onclick="this.parentElement.remove()" class="text-rose-400 hover:text-white">&times;</button>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-md w-full mx-auto px-4 pb-28 pt-2">
+      <%= yield %>
+    </main>
+
+    <% if user_signed_in? %>
+      <!-- Barra Inferior Fija (Bottom Navigation Bar) Estilo App Nativa -->
+      <nav class="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-xl border-t border-slate-800/80 px-6 pt-2 pb-safe shadow-[0_-10px_25px_-5px_rgba(0,0,0,0.5)]">
+        <div class="max-w-md mx-auto flex items-center justify-between relative">
+          <!-- Item: Dashboard -->
+          <%= link_to root_path, class: "flex flex-col items-center gap-1 transition #{current_page?(root_path) ? 'text-emerald-400 font-bold' : 'text-slate-400 hover:text-slate-200'}" do %>
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+            <span class="text-[10px] tracking-tight">Inicio</span>
+          <% end %>
+
+          <!-- Item: Movimientos -->
+          <%= link_to transactions_path, class: "flex flex-col items-center gap-1 transition #{current_page?(transactions_path) ? 'text-emerald-400 font-bold' : 'text-slate-400 hover:text-slate-200'}" do %>
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+            </svg>
+            <span class="text-[10px] tracking-tight">Movimientos</span>
+          <% end %>
+
+          <!-- Botón Central Flotante de IA / Registro Rápido -->
+          <div class="relative -top-5 flex flex-col items-center">
+            <button type="button"
+                    onclick="document.getElementById('ai-modal').classList.remove('hidden')"
+                    class="w-14 h-14 rounded-full bg-gradient-to-tr from-emerald-600 via-emerald-500 to-teal-400 flex items-center justify-center text-slate-950 shadow-[0_0_25px_rgba(16,185,129,0.5)] border-4 border-slate-950 hover:scale-105 active:scale-95 transition">
+              <svg class="w-7 h-7 text-slate-950 fill-current" viewBox="0 0 24 24">
+                <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+              </svg>
+            </button>
+            <span class="text-[10px] font-bold text-emerald-400 mt-0.5 tracking-tight">IA Voz</span>
+          </div>
+
+          <!-- Item: Categorías -->
+          <%= link_to categories_path, class: "flex flex-col items-center gap-1 transition #{current_page?(categories_path) ? 'text-emerald-400 font-bold' : 'text-slate-400 hover:text-slate-200'}" do %>
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+            </svg>
+            <span class="text-[10px] tracking-tight">Categorías</span>
+          <% end %>
+
+          <!-- Item: Ajustes -->
+          <%= link_to workspaces_path, class: "flex flex-col items-center gap-1 transition #{current_page?(workspaces_path) ? 'text-emerald-400 font-bold' : 'text-slate-400 hover:text-slate-200'}" do %>
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span class="text-[10px] tracking-tight">Ajustes</span>
+          <% end %>
+        </div>
+      </nav>
+
+      <!-- Modal de Asistente IA (Placeholder para Fase 3) -->
+      <div id="ai-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl relative animate-in slide-in-from-bottom">
+          <button onclick="document.getElementById('ai-modal').classList.add('hidden')" class="absolute top-4 right-4 p-2 text-slate-400 hover:text-white">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+          
+          <div class="text-center pt-2">
+            <div class="w-16 h-16 mx-auto rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-3xl mb-3 shadow-[0_0_20px_rgba(16,185,129,0.3)]">
+              🎙️
+            </div>
+            <h3 class="text-lg font-bold text-white">Registro con Inteligencia Artificial</h3>
+            <p class="text-xs text-slate-400 mt-1">Habla, escribe o sube una foto de tu factura/recibo</p>
+          </div>
+
+          <div class="mt-6 flex flex-col gap-3">
+            <div class="p-4 rounded-2xl bg-slate-800/50 border border-slate-700/50 text-center">
+              <p class="text-xs text-slate-300">"Gasté 12$ en hamburguesas y 5$ en gasolina"</p>
+            </div>
+            
+            <%= link_to new_transaction_path, class: "w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold text-center transition" do %>
+              Registro Manual Clásico
+            <% end %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </body>
+</html>

@@ -1,0 +1,40 @@
+<div class="py-4">
+  <div class="flex items-center gap-3 mb-6">
+    <%= link_to root_path, class: "p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-white" do %>
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg>
+    <% end %>
+    <h1 class="text-lg font-bold text-white">Nuevo Espacio de Trabajo</h1>
+  </div>
+
+  <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
+    <%= form_with(model: @workspace, class: "space-y-4") do |f| %>
+      <% if @workspace.errors.any? %>
+        <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+          <%= @workspace.errors.full_messages.join(", ") %>
+        </div>
+      <% end %>
+
+      <div>
+        <%= f.label :name, "Nombre del Espacio", class: "block text-xs font-medium text-slate-300 mb-1.5" %>
+        <%= f.text_field :name, placeholder: "Ej. Pareja / Hogar, Mi Negocio, Consultoría", required: true, class: "w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500" %>
+      </div>
+
+      <div>
+        <%= f.label :base_currency, "Moneda Base Principal", class: "block text-xs font-medium text-slate-300 mb-1.5" %>
+        <%= f.select :base_currency, [["USD - Dólares", "USD"], ["VES - Bolívares", "VES"], ["COP - Pesos Colombianos", "COP"], ["EUR - Euros", "EUR"], ["MXN - Pesos Mexicanos", "MXN"]], {}, class: "w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-emerald-500" %>
+        <p class="text-[11px] text-slate-500 mt-1">Todos los balances y presupuestos se calcularán en esta moneda.</p>
+      </div>
+
+      <div class="pt-2">
+        <label class="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer">
+          <%= f.check_box :auto_sync_sheets, class: "rounded bg-slate-950 border-slate-800 text-emerald-500 focus:ring-emerald-500/20" %>
+          <span>Sincronizar automáticamente con Google Sheets</span>
+        </label>
+      </div>
+
+      <%= f.submit "Crear Espacio", class: "w-full py-3.5 px-4 mt-4 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold rounded-2xl shadow-lg shadow-emerald-500/20 transition active:scale-95 cursor-pointer text-sm" %>
+    <% end %>
+  </div>
+</div>

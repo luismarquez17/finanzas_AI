@@ -1,0 +1,98 @@
+# This file is auto-generated from the current state of the database. Instead
+# of editing this file, please use the migrations feature of Active Record to
+# incrementally modify your database, and then regenerate this schema definition.
+#
+# This file is the source Rails uses to define your schema when running `bin/rails
+# db:schema:load`. When creating a new database, `bin/rails db:schema:load` tends to
+# be faster and is potentially less error prone than running all of your
+# migrations from scratch. Old migrations may fail to apply correctly if those
+# migrations use external dependencies or application code.
+#
+# It's strongly recommended that you check this file into your version control system.
+
+ActiveRecord::Schema[8.0].define(version: 2026_11_17_214304) do
+  # These are extensions that must be enabled in order to support this database
+  enable_extension "pg_catalog.plpgsql"
+
+  create_table "categories", force: :cascade do |t|
+    t.bigint "workspace_id", null: false
+    t.string "name", null: false
+    t.string "icon"
+    t.string "color"
+    t.decimal "monthly_budget", precision: 12, scale: 2, default: "0.0", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["workspace_id", "name"], name: "index_categories_on_workspace_id_and_name"
+    t.index ["workspace_id"], name: "index_categories_on_workspace_id"
+  end
+
+  create_table "exchange_rates", force: :cascade do |t|
+    t.bigint "workspace_id", null: false
+    t.string "from_currency", null: false
+    t.string "to_currency", null: false
+    t.decimal "rate", precision: 12, scale: 4, null: false
+    t.string "rate_label"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["workspace_id", "from_currency", "to_currency"], name: "idx_exchange_rates_workspace_currencies", unique: true
+    t.index ["workspace_id"], name: "index_exchange_rates_on_workspace_id"
+  end
+
+  create_table "transactions", force: :cascade do |t|
+    t.bigint "workspace_id", null: false
+    t.bigint "category_id"
+    t.decimal "amount", precision: 12, scale: 2, null: false
+    t.string "currency", default: "USD", null: false
+    t.decimal "exchange_rate", precision: 12, scale: 4, default: "1.0", null: false
+    t.decimal "amount_in_base_currency", precision: 12, scale: 2, null: false
+    t.integer "transaction_type", default: 0, null: false
+    t.string "description"
+    t.datetime "occurred_at", null: false
+    t.integer "source", default: 0, null: false
+    t.boolean "synced_to_sheet", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["category_id"], name: "index_transactions_on_category_id"
+    t.index ["transaction_type"], name: "index_transactions_on_transaction_type"
+    t.index ["workspace_id", "occurred_at"], name: "index_transactions_on_workspace_id_and_occurred_at"
+    t.index ["workspace_id"], name: "index_transactions_on_workspace_id"
+  end
+
+  create_table "users", force: :cascade do |t|
+    t.string "email", default: "", null: false
+    t.string "encrypted_password", default: "", null: false
+    t.string "reset_password_token"
+    t.datetime "reset_password_sent_at"
+    t.datetime "remember_created_at"
+    t.string "name"
+    t.string "google_uid"
+    t.text "google_access_token"
+    t.text "google_refresh_token"
+    t.datetime "google_token_expires_at"
+    t.integer "plan_tier", default: 0, null: false
+    t.integer "ai_credits_used", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["google_uid"], name: "index_users_on_google_uid", unique: true
+    t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
+  end
+
+  create_table "workspaces", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "name", null: false
+    t.string "base_currency", default: "USD", null: false
+    t.string "google_sheet_id"
+    t.boolean "auto_sync_sheets", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "name"], name: "index_workspaces_on_user_id_and_name"
+    t.index ["user_id"], name: "index_workspaces_on_user_id"
+  end
+
+  add_foreign_key "categories", "workspaces"
+  add_foreign_key "exchange_rates", "workspaces"
+  add_foreign_key "transactions", "categories"
+  add_foreign_key "transactions", "workspaces"
+  add_foreign_key "workspaces", "users"
+end

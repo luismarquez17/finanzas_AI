@@ -1,0 +1,74 @@
+<div class="py-4">
+  <div class="flex items-center gap-3 mb-6">
+    <%= link_to root_path, class: "p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-white" do %>
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg>
+    <% end %>
+    <h1 class="text-lg font-bold text-white">
+      <%= @transaction.expense? ? "Registrar Gasto" : "Registrar Ingreso" %>
+    </h1>
+  </div>
+
+  <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
+    <%= form_with(model: @transaction, class: "space-y-4", id: "transaction-form") do |f| %>
+      <% if @transaction.errors.any? %>
+        <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+          <%= @transaction.errors.full_messages.join(", ") %>
+        </div>
+      <% end %>
+
+      <!-- Tipo: Gasto / Ingreso -->
+      <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1 rounded-2xl border border-slate-800">
+        <label class="flex items-center justify-center gap-2 py-2.5 rounded-xl cursor-pointer transition text-xs font-bold <%= @transaction.expense? ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30' : 'text-slate-400 hover:text-slate-200' %>">
+          <%= f.radio_button :transaction_type, "expense", class: "hidden", onchange: "this.form.submit()" %>
+          <span>− Gasto</span>
+        </label>
+        <label class="flex items-center justify-center gap-2 py-2.5 rounded-xl cursor-pointer transition text-xs font-bold <%= @transaction.income? ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'text-slate-400 hover:text-slate-200' %>">
+          <%= f.radio_button :transaction_type, "income", class: "hidden", onchange: "this.form.submit()" %>
+          <span>+ Ingreso</span>
+        </label>
+      </div>
+
+      <!-- Monto y Moneda -->
+      <div>
+        <%= f.label :amount, "Monto", class: "block text-xs font-medium text-slate-300 mb-1.5" %>
+        <div class="flex gap-2">
+          <%= f.select :currency, [["USD ($)", "USD"], ["VES (Bs)", "VES"], ["COP ($)", "COP"], ["EUR (€)", "EUR"]], {}, class: "w-32 bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 text-sm font-bold text-emerald-400 focus:outline-none focus:border-emerald-500" %>
+          <%= f.number_field :amount, step: "0.01", min: "0.01", required: true, autofocus: true, placeholder: "0.00", class: "w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-xl font-bold font-mono text-slate-100 placeholder-slate-600 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500" %>
+        </div>
+      </div>
+
+      <!-- Tasa de Cambio (visible si moneda es distinta a base) -->
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <%= f.label :exchange_rate, "Tasa de Cambio (respecto a #{@workspace.base_currency})", class: "text-xs font-medium text-slate-300" %>
+          <span class="text-[11px] text-slate-500">1.0 si es la misma moneda</span>
+        </div>
+        <%= f.number_field :exchange_rate, step: "0.0001", min: "0.0001", value: (@transaction.exchange_rate || 1.0), class: "w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm font-mono text-slate-100 focus:outline-none focus:border-emerald-500" %>
+      </div>
+
+      <!-- Categoría -->
+      <div>
+        <%= f.label :category_id, "Categoría", class: "block text-xs font-medium text-slate-300 mb-1.5" %>
+        <%= f.collection_select :category_id, @categories, :id, ->(c) { "#{c.icon} #{c.name}" }, { include_blank: "Selecciona una categoría..." }, { class: "w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-emerald-500" } %>
+      </div>
+
+      <!-- Descripción -->
+      <div>
+        <%= f.label :description, "Descripción (opcional)", class: "block text-xs font-medium text-slate-300 mb-1.5" %>
+        <%= f.text_field :description, placeholder: "Ej. Almuerzo con cliente, Gasolina, Supermercado", class: "w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500" %>
+      </div>
+
+      <!-- Fecha -->
+      <div>
+        <%= f.label :occurred_at, "Fecha y Hora", class: "block text-xs font-medium text-slate-300 mb-1.5" %>
+        <%= f.datetime_field :occurred_at, value: (@transaction.occurred_at || Time.current).strftime("%Y-%m-%dT%H:%M"), class: "w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-emerald-500" %>
+      </div>
+
+      <%= f.hidden_field :source, value: "manual" %>
+
+      <%= f.submit @transaction.expense? ? "Guardar Gasto" : "Guardar Ingreso", class: "w-full py-3.5 px-4 mt-4 #{@transaction.expense? ? 'bg-rose-500 hover:bg-rose-600' : 'bg-emerald-500 hover:bg-emerald-600'} text-slate-950 font-bold rounded-2xl shadow-lg transition active:scale-95 cursor-pointer text-sm" %>
+    <% end %>
+  </div>
+</div>
