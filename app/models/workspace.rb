@@ -62,6 +62,6 @@ class Workspace < ApplicationRecord
   end
 
   def active_usd_to_ves_rate
-    ExchangeRateService.usd_to_ves_rate(self)
+    ::ExchangeRateService.usd_to_ves_rate(self)
   end
 end
