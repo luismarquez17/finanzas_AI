@@ -38,7 +38,7 @@ class Transaction < ApplicationRecord
     if currency.to_s.upcase == workspace.base_currency.to_s.upcase
       self.exchange_rate = 1.0
       self.amount_in_base_currency = amount
-    elsif amount_in_base_currency.blank? || amount_in_base_currency.zero?
+    elsif amount.present? && (amount_in_base_currency.blank? || amount_in_base_currency.zero? || amount_changed? || currency_changed? || exchange_rate_changed?)
       # If exchange rate is given (e.g., from_currency to base_currency):
       # e.g., 50 VES with rate 50 VES/USD => 1 USD
       rate = exchange_rate.presence || 1.0

@@ -5,7 +5,18 @@ class TransactionsController < ApplicationController
   before_action :set_transaction, only: %i[edit update destroy]
 
   def index
-    @transactions = @workspace.transactions.chronological.includes(:category)
+    @month = parse_month(params[:month])
+    @categories = @workspace.categories.order(:name)
+
+    scope = @workspace.transactions.includes(:category).chronological
+    if params[:month].present?
+      scope = scope.where(occurred_at: @month.beginning_of_month.beginning_of_day..@month.end_of_month.end_of_day)
+    end
+    scope = scope.where("LOWER(description) LIKE ?", "%#{params[:q].to_s.downcase.strip}%") if params[:q].present?
+    scope = scope.where(category_id: params[:category_id]) if params[:category_id].present?
+    scope = scope.where(transaction_type: params[:type]) if %w[expense income].include?(params[:type])
+
+    @transactions = scope
     @transactions_by_date = @transactions.group_by { |t| t.occurred_at.to_date }
   end
 
@@ -55,6 +66,14 @@ class TransactionsController < ApplicationController
 
   def set_transaction
     @transaction = @workspace.transactions.find(params[:id])
+  end
+
+  def parse_month(raw)
+    return Date.current if raw.blank?
+
+    raw.length == 7 ? Date.strptime(raw, "%Y-%m") : Date.parse(raw)
+  rescue ArgumentError
+    Date.current
   end
 
   def transaction_params

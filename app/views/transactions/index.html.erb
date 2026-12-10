@@ -1,37 +1,59 @@
-<div class="py-4 space-y-4">
-  <div class="flex items-center justify-between">
-    <h1 class="text-lg font-bold text-white">Todos los Movimientos</h1>
+<div class="py-4 space-y-5">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div>
+      <h1 class="text-lg sm:text-xl font-black text-theme-primary tracking-tight">Todos los Movimientos</h1>
+      <p class="text-xs text-theme-secondary">Filtra, busca o edita cualquier gasto o ingreso registrado</p>
+    </div>
     <div id="transactions-quick-actions" class="flex gap-2">
-      <%= link_to new_transaction_path(type: "income"), class: "px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold" do %>
+      <%= link_to new_transaction_path(type: "income"), class: "px-3.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold hover:bg-emerald-500/20 transition" do %>
         + Ingreso
       <% end %>
-      <%= link_to new_transaction_path(type: "expense"), class: "px-3 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs font-semibold" do %>
+      <%= link_to new_transaction_path(type: "expense"), class: "px-3.5 py-2 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs font-bold hover:bg-rose-500/20 transition" do %>
         − Gasto
       <% end %>
     </div>
   </div>
 
+  <!-- Buscador y Filtros -->
+  <%= form_with url: transactions_path, method: :get, class: "bg-theme-card border border-theme rounded-2xl p-3 grid grid-cols-1 sm:grid-cols-12 gap-2.5" do |f| %>
+    <div class="sm:col-span-4">
+      <%= f.text_field :q, value: params[:q], placeholder: "🔍 Buscar descripción (ej. taxi, pizza)...", class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2 text-xs text-theme-primary placeholder-slate-500 focus:outline-none focus:border-emerald-500" %>
+    </div>
+    <div class="sm:col-span-3">
+      <%= f.month_field :month, value: params[:month], class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2 text-xs text-theme-primary focus:outline-none focus:border-emerald-500" %>
+    </div>
+    <div class="sm:col-span-2">
+      <%= f.select :category_id, options_from_collection_for_select(@categories, :id, ->(c) { "#{c.icon} #{c.name}" }, params[:category_id]), { include_blank: "Categoría" }, class: "w-full bg-theme-sub border border-theme rounded-xl px-2.5 py-2 text-xs text-theme-primary focus:outline-none focus:border-emerald-500" %>
+    </div>
+    <div class="sm:col-span-2">
+      <%= f.select :type, [["Todos", ""], ["Gastos", "expense"], ["Ingresos", "income"]], { selected: params[:type] }, class: "w-full bg-theme-sub border border-theme rounded-xl px-2.5 py-2 text-xs text-theme-primary focus:outline-none focus:border-emerald-500" %>
+    </div>
+    <div class="sm:col-span-1 flex gap-1">
+      <%= f.submit "Ir", class: "w-full py-2 rounded-xl bg-theme-accent text-slate-950 font-bold text-xs cursor-pointer hover:opacity-90 transition" %>
+    </div>
+  <% end %>
+
   <% if @transactions_by_date.any? %>
     <div id="transactions-list" class="space-y-4">
       <% @transactions_by_date.each do |date, transactions| %>
         <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 px-1">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-theme-secondary mb-2 px-1">
             <%= l(date, format: "%A, %d de %B").capitalize %>
           </div>
 
           <div class="space-y-2">
             <% transactions.each do |t| %>
-              <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between hover:border-slate-700 transition">
-                <div class="flex items-center gap-3">
-                  <span class="text-xl p-2 rounded-xl bg-slate-800/80"><%= t.category&.icon.presence || "💰" %></span>
-                  <div>
-                    <div class="text-xs font-semibold text-slate-200">
+              <div class="bg-theme-card border border-theme rounded-2xl p-3.5 flex items-center justify-between hover:border-slate-700 transition">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="text-xl p-2 rounded-xl bg-theme-sub shrink-0"><%= t.category&.icon.presence || "💰" %></span>
+                  <div class="min-w-0">
+                    <div class="text-xs font-semibold text-theme-primary truncate">
                       <%= t.description.presence || t.category&.name || "Sin descripción" %>
                     </div>
-                    <div class="text-[10px] text-slate-500 flex items-center gap-1.5">
+                    <div class="text-[10px] text-theme-secondary flex items-center gap-1.5 flex-wrap">
                       <span><%= t.occurred_at.strftime("%H:%M") %></span>
                       <span>•</span>
-                      <span class="px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 font-mono"><%= t.source.humanize %></span>
+                      <span class="px-1.5 py-0.2 rounded bg-theme-sub text-theme-secondary font-mono"><%= t.source.humanize %></span>
                       <% if t.synced_to_sheet %>
                         <span class="text-emerald-400" title="Sincronizado a Sheets">✓ Sheets</span>
                       <% end %>
@@ -39,19 +61,20 @@
                   </div>
                 </div>
 
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                   <div class="text-right">
                     <div class="text-xs font-bold font-mono <%= t.expense? ? 'text-rose-400' : 'text-emerald-400' %>">
-                      <%= t.expense? ? "-" : "+" %><%= number_to_currency(t.amount, unit: "#{t.currency} ", precision: 2) %>
+                      <%= t.expense? ? "-" : "+" %><%= format_dual_currency(t.amount, t.currency, @workspace) %>
                     </div>
-                    <% if t.currency != @workspace.base_currency %>
-                      <div class="text-[10px] text-slate-500 font-mono">
-                        ≈ <%= number_to_currency(t.amount_in_base_currency, unit: "#{@workspace.base_currency} ", precision: 2) %>
-                      </div>
-                    <% end %>
                   </div>
 
-                  <%= button_to transaction_path(t), method: :delete, data: { turbo_confirm: "¿Eliminar este movimiento?" }, class: "text-slate-500 hover:text-rose-400 p-1" do %>
+                  <%= link_to edit_transaction_path(t), class: "text-theme-secondary hover:text-emerald-400 p-1.5 rounded-lg hover:bg-theme-sub transition", title: "Editar" do %>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                    </svg>
+                  <% end %>
+
+                  <%= button_to transaction_path(t), method: :delete, data: { turbo_confirm: "¿Eliminar este movimiento?" }, class: "text-theme-secondary hover:text-rose-400 p-1.5 rounded-lg hover:bg-theme-sub transition cursor-pointer", title: "Eliminar" do %>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                     </svg>
@@ -64,10 +87,10 @@
       <% end %>
     </div>
   <% else %>
-    <div class="text-center py-12 px-4 rounded-3xl bg-slate-900/40 border border-slate-800/60">
+    <div id="transactions-list" class="text-center py-12 px-4 rounded-3xl bg-theme-card border border-theme">
       <div class="text-3xl mb-2">📋</div>
-      <p class="text-xs font-semibold text-slate-300">No hay movimientos registrados</p>
-      <p class="text-[11px] text-slate-500 mt-1">Registra tu primer gasto o ingreso usando los botones superiores.</p>
+      <p class="text-xs font-semibold text-theme-primary">No hay movimientos que coincidan</p>
+      <p class="text-[11px] text-theme-secondary mt-1">Prueba limpiar los filtros o registra tu primer gasto.</p>
     </div>
   <% end %>
 </div>

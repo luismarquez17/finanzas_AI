@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_10_164030) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_10_175550) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -36,6 +36,21 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_10_164030) do
     t.datetime "updated_at", null: false
     t.index ["workspace_id", "from_currency", "to_currency"], name: "idx_exchange_rates_workspace_currencies", unique: true
     t.index ["workspace_id"], name: "index_exchange_rates_on_workspace_id"
+  end
+
+  create_table "recurring_expenses", force: :cascade do |t|
+    t.bigint "workspace_id", null: false
+    t.bigint "category_id"
+    t.string "description", null: false
+    t.decimal "amount", precision: 12, scale: 2, null: false
+    t.string "currency", default: "USD", null: false
+    t.integer "transaction_type", default: 0, null: false
+    t.integer "day_of_month", default: 1, null: false
+    t.datetime "last_applied_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["category_id"], name: "index_recurring_expenses_on_category_id"
+    t.index ["workspace_id"], name: "index_recurring_expenses_on_workspace_id"
   end
 
   create_table "transactions", force: :cascade do |t|
@@ -97,6 +112,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_10_164030) do
 
   add_foreign_key "categories", "workspaces"
   add_foreign_key "exchange_rates", "workspaces"
+  add_foreign_key "recurring_expenses", "categories"
+  add_foreign_key "recurring_expenses", "workspaces"
   add_foreign_key "transactions", "categories"
   add_foreign_key "transactions", "workspaces"
   add_foreign_key "workspaces", "users"

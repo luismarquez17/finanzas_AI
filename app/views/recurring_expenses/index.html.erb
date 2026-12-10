@@ -1,0 +1,98 @@
+<div class="py-4 space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-theme">
+    <div>
+      <h1 class="text-xl font-black text-theme-primary tracking-tight">Gastos Fijos en 1 Clic</h1>
+      <p class="text-xs text-theme-secondary mt-0.5">Guarda tus pagos mensuales (alquiler, internet, teléfono, Netflix) y regístralos con un toque.</p>
+    </div>
+    <%= link_to "← Volver al Dashboard", root_path, class: "text-xs font-semibold text-theme-accent hover:underline" %>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Lista de gastos fijos -->
+    <div class="lg:col-span-7 space-y-3">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-theme-secondary px-1">Tus Pagos Fijos</h2>
+
+      <% if @recurring_expenses.any? %>
+        <% @recurring_expenses.each do |item| %>
+          <div class="bg-theme-card border border-theme rounded-2xl p-4 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="text-2xl p-2 rounded-xl bg-theme-sub shrink-0"><%= item.category&.icon.presence || "🔁" %></span>
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-theme-primary truncate"><%= item.description %></div>
+                <div class="text-[11px] text-theme-secondary flex items-center gap-2 flex-wrap">
+                  <span>Día <%= item.day_of_month %> de cada mes</span>
+                  <span>•</span>
+                  <span class="font-mono font-bold <%= item.expense? ? 'text-rose-400' : 'text-emerald-400' %>">
+                    <%= format_dual_currency(item.amount, item.currency, @workspace) %>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <% if item.applied_this_month? %>
+                <span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 text-[11px] font-bold">✓ Aplicado este mes</span>
+              <% end %>
+
+              <%= button_to "Registrar hoy", apply_recurring_expense_path(item), method: :post, class: "px-3.5 py-2 rounded-xl bg-theme-accent hover:opacity-90 text-slate-950 font-bold text-xs shadow-sm transition cursor-pointer" %>
+
+              <%= button_to recurring_expense_path(item), method: :delete, data: { turbo_confirm: "¿Eliminar este gasto fijo?" }, class: "p-2 text-theme-secondary hover:text-rose-400 rounded-xl hover:bg-theme-sub transition cursor-pointer", title: "Eliminar" do %>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      <% else %>
+        <div class="text-center py-10 px-4 rounded-3xl bg-theme-card border border-theme">
+          <div class="text-3xl mb-2">🔁</div>
+          <p class="text-xs font-semibold text-theme-primary">Aún no tienes gastos fijos configurados</p>
+          <p class="text-[11px] text-theme-secondary mt-1">Agrega tu alquiler, internet o suscripciones en el formulario.</p>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Formulario para crear nuevo gasto fijo -->
+    <div class="lg:col-span-5">
+      <div class="bg-theme-card border border-theme rounded-3xl p-5 shadow-sm">
+        <h3 class="text-sm font-bold text-theme-primary mb-4">+ Agregar Gasto o Ingreso Fijo</h3>
+
+        <%= form_with model: @recurring_expense, class: "space-y-3.5" do |f| %>
+          <% if @recurring_expense.errors.any? %>
+            <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+              <%= @recurring_expense.errors.full_messages.join(", ") %>
+            </div>
+          <% end %>
+
+          <div>
+            <%= f.label :description, "Nombre del Pago", class: "block text-xs font-medium text-theme-secondary mb-1" %>
+            <%= f.text_field :description, required: true, placeholder: "Ej. Internet Fibra, Alquiler, Netflix", class: "w-full bg-theme-sub border border-theme rounded-xl px-3.5 py-2.5 text-xs text-theme-primary focus:outline-none focus:border-emerald-500" %>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <%= f.label :currency, "Moneda", class: "block text-xs font-medium text-theme-secondary mb-1" %>
+              <%= f.select :currency, [["USD ($)", "USD"], ["VES (Bs)", "VES"], ["COP ($)", "COP"], ["EUR (€)", "EUR"]], {}, class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2.5 text-xs font-bold text-emerald-400 focus:outline-none" %>
+            </div>
+            <div>
+              <%= f.label :amount, "Monto", class: "block text-xs font-medium text-theme-secondary mb-1" %>
+              <%= f.number_field :amount, step: "0.01", min: "0.01", required: true, placeholder: "25.00", class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2.5 text-xs font-mono font-bold text-theme-primary focus:outline-none focus:border-emerald-500" %>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <%= f.label :category_id, "Categoría", class: "block text-xs font-medium text-theme-secondary mb-1" %>
+              <%= f.collection_select :category_id, @categories, :id, ->(c) { "#{c.icon} #{c.name}" }, { include_blank: "Sin categoría" }, class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2.5 text-xs text-theme-primary focus:outline-none" %>
+            </div>
+            <div>
+              <%= f.label :day_of_month, "Día del mes (1-31)", class: "block text-xs font-medium text-theme-secondary mb-1" %>
+              <%= f.number_field :day_of_month, min: 1, max: 31, value: 1, class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2.5 text-xs font-mono text-theme-primary focus:outline-none" %>
+            </div>
+          </div>
+
+          <%= f.submit "Guardar Gasto Fijo", class: "w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs shadow-md transition cursor-pointer mt-2" %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

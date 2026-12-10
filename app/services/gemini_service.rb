@@ -4,6 +4,16 @@ require "net/http"
 require "json"
 
 class GeminiService
+  CATEGORY_KEYWORDS = {
+    "Comida" => %w[comida almuerzo cena desayuno cafe café pizza hamburguesa perro panaderia panadería mercado super súper supermercado bodega pollo carne arroz pasta helado dulce refresco bebida agua empanada arepa],
+    "Transporte" => %w[taxi uber yummy ridery gasolina pasaje metro bus autobus autobús camionetica pasajes peaje estacionamiento repuesto caucho aceite moto carro],
+    "Hogar" => %w[alquiler renta condominio casa hogar limpieza jabon jabón detergente reparacion reparación mueble ferreteria ferretería gas bombona],
+    "Salud" => %w[farmacia medicina pastilla doctor medico médico consulta clinica clínica laboratorio examen odontologo odontólogo lentes salud],
+    "Ocio" => %w[cine netflix spotify salida fiesta bar cerveza disco juego videojuego parque paseo viaje playa],
+    "Servicios" => %w[luz electricidad agua internet fibra wifi telefono teléfono saldo recarga movistar digitel movilnet cable tv suscripcion suscripción],
+    "Compras" => %w[ropa zapato zapatos camisa pantalon pantalón tienda amazon shein regalo perfume maquillaje peluqueria peluquería barberia barbería]
+  }.freeze
+
   def self.api_url
     model = ENV.fetch("GEMINI_MODEL", "gemini-3.5-flash-lite")
     "https://generativelanguage.googleapis.com/v1beta/models/#{model}:generateContent"
@@ -12,11 +22,22 @@ class GeminiService
   def self.process_message(message:, workspace:, user:, image_base64: nil)
     api_key = ENV["GEMINI_API_KEY"]
 
+    # 1. Las imágenes/recibos siempre requieren visión de Gemini
+    if image_base64.present? && api_key.present?
+      return call_gemini_api(api_key: api_key, message: message, workspace: workspace, user: user, image_base64: image_base64)
+    end
+
+    # 2. Modo ahorro: intentar primero con el motor local ($0) para comandos y consultas claras
+    unless ENV["GEMINI_ALWAYS_USE_API"] == "true"
+      local_result = try_local_nlp(message: message, workspace: workspace, user: user)
+      return local_result if local_result[:handled]
+    end
+
+    # 3. Si es una frase compleja o abierta y hay API Key, delegar a Gemini Flash
     if api_key.present?
       call_gemini_api(api_key: api_key, message: message, workspace: workspace, user: user, image_base64: image_base64)
     else
-      # Intelligent fallback parsing when API key is not yet configured in local environment
-      local_nlp_fallback(message: message, workspace: workspace, user: user)
+      default_help_response(user)
     end
   end
 
@@ -101,29 +122,29 @@ class GeminiService
       data = JSON.parse(res.body)
       text_response = data.dig("candidates", 0, "content", "parts", 0, "text")
       parsed_json = JSON.parse(text_response)
-      execute_extracted_transactions(parsed_json, workspace)
+      execute_extracted_transactions(parsed_json, workspace).merge(used_api: true)
     else
-      local_nlp_fallback(message: message, workspace: workspace, user: user)
+      local = try_local_nlp(message: message, workspace: workspace, user: user)
+      local[:handled] ? local : default_help_response(user)
     end
   rescue StandardError => e
     Rails.logger.error("Gemini API call error: #{e.message}")
-    local_nlp_fallback(message: message, workspace: workspace, user: user)
+    local = try_local_nlp(message: message, workspace: workspace, user: user)
+    local[:handled] ? local : default_help_response(user)
   end
 
-  def self.local_nlp_fallback(message:, workspace:, user:)
+  def self.try_local_nlp(message:, workspace:, user:)
     rate = workspace.active_usd_to_ves_rate
     text = message.to_s.strip.downcase
-
-    # Check for question / balance inquiry
     normalized = text.tr("áéíóúÁÉÍÓÚ", "aeiouaeiou")
 
-    # Check for question / balance inquiry
-    if normalized.match?(/cuanto|balance|saldo|consejo|como voy|sueldo|presupuesto/i)
+    # Consultas directas de saldo/presupuesto sin costo de API
+    if normalized.match?(/\b(cuanto|balance|saldo|como voy|presupuesto|disponible)\b/i) && !text.match?(/\d/)
       salary = workspace.monthly_salary
       spent = workspace.total_expense
       rem = workspace.salary_remaining
       allowance = workspace.daily_spend_allowance
-      
+
       reply = "📊 **Resumen Financiero del Mes**:\n\n"
       reply += "• **Sueldo Base**: $#{salary}\n" if salary.positive?
       reply += "• **Gastos Acumulados**: $#{spent} (≈ #{(spent * rate).round(2)} Bs)\n"
@@ -132,74 +153,94 @@ class GeminiService
       reply += rem.positive? ? "💡 *¡Vas a buen ritmo! Prioriza tus gastos fijos y mantén un margen de ahorro.*" : "⚠️ *Cuidado: has consumido el total de tu sueldo base este mes.*"
 
       return {
+        handled: true,
+        used_api: false,
         intent: "chat",
         reply: reply,
         created_transactions: []
       }
     end
 
-    # Split compound phrases separated by ' y ', commas, semicolons or newlines
+    # Frases de gastos o ingresos con montos explícitos
     chunks = text.split(/\s+y\s+|[,;\n]+/).map(&:strip).reject(&:blank?)
     created = []
 
     chunks.each do |chunk|
-      is_income = chunk.match?(/cobr[eé]|ingres[eé]|salario|sueldo/i)
+      is_income = chunk.match?(/cobr[eé]|ingres[eé]|salario|sueldo|recib[ií]|pagaron/i)
 
-      # Extract amount (e.g. 15, 15.5, 200, $15)
       amt_match = chunk.match(/(\d+(?:[.,]\d+)?)/)
       next unless amt_match
 
       num = amt_match[1].tr(",", ".").to_f
       next if num <= 0
 
-      curr = chunk.match?(/bs|ves|boliv/i) ? "VES" : "USD"
+      curr = chunk.match?(/\b(bs|ves|bolivar|bolivares|bolívares|bolos)\b/i) ? "VES" : "USD"
 
-      # Clean description by removing amount, currency words and common action verbs
       clean_desc = chunk.gsub(/(\d+(?:[.,]\d+)?)/, "")
-                        .gsub(/\$|usd|dolares|dólares|bs|ves|bolivares|bolívares/i, "")
-                        .gsub(/\b(gast[eé]|compr[eé]|pagu[eé]|cobr[eé]|ingres[eé]|en|de|por|un|una|unos|unas)\b/i, "")
+                        .gsub(/\$|\b(usd|dolares|dólares|bs|ves|bolivares|bolívares|bolos)\b/i, "")
+                        .gsub(/\b(gast[eé]|compr[eé]|pagu[eé]|cobr[eé]|ingres[eé]|recib[ií]|me|en|de|por|un|una|unos|unas|el|la|los|las)\b/i, "")
                         .strip
                         .humanize
 
       desc = clean_desc.presence || (is_income ? "Ingreso registrado" : "Gasto registrado")
+      category = detect_category(workspace, desc)
 
-      # Match category
-      category = nil
-      workspace.categories.each do |cat|
-        if desc.downcase.include?(cat.name.downcase) || cat.name.downcase.include?(desc.downcase)
-          category = cat
-          break
-        end
-      end
-      category ||= workspace.categories.first
-
-        t = workspace.transactions.create(
-          amount: num,
-          currency: curr,
-          exchange_rate: (curr == "VES" ? rate : 1.0),
-          transaction_type: is_income ? :income : :expense,
-          description: desc,
-          category: category,
-          source: :text_ai,
-          occurred_at: Time.current
-        )
-        created << t if t.persisted?
-      end
+      t = workspace.transactions.create(
+        amount: num,
+        currency: curr,
+        exchange_rate: (curr == "VES" ? rate : 1.0),
+        transaction_type: is_income ? :income : :expense,
+        description: desc,
+        category: category,
+        source: :text_ai,
+        occurred_at: Time.current
+      )
+      created << t if t.persisted?
+    end
 
     if created.any?
       summary_text = created.map { |t| "• **#{t.expense? ? '-' : '+'}#{t.amount} #{t.currency}** en *#{t.description}* (#{t.category&.icon} #{t.category&.name})" }.join("\n")
       {
+        handled: true,
+        used_api: false,
         intent: "log_transactions",
-        reply: "✅ ¡Registrado con éxito!\n\n#{summary_text}\n\nBalance actualizado al instante.",
+        reply: "✅ ¡Registrado al instante!\n\n#{summary_text}\n\nBalance actualizado.",
         created_transactions: created
       }
     else
-      {
-        intent: "chat",
-        reply: "Hola #{user.name}! 🤖 Puedes decirme cosas como:\n- *\"Gasté 15$ en hamburguesas y 200 bs en taxi\"*\n- *\"Cobré 450$ de sueldo quincenal\"*\n- *\"¿Cuánto me queda para gastar hoy?\"*",
-        created_transactions: []
-      }
+      { handled: false, used_api: false, intent: "chat", reply: nil, created_transactions: [] }
     end
+  end
+
+  def self.detect_category(workspace, description)
+    desc_norm = description.to_s.downcase.tr("áéíóú", "aeiou")
+
+    # 1. Coincidencia directa con nombre de categoría
+    direct = workspace.categories.find do |cat|
+      cat_norm = cat.name.downcase.tr("áéíóú", "aeiou")
+      desc_norm.include?(cat_norm) || cat_norm.include?(desc_norm)
+    end
+    return direct if direct
+
+    # 2. Diccionario de palabras clave
+    CATEGORY_KEYWORDS.each do |cat_name, words|
+      if words.any? { |w| desc_norm.include?(w.tr("áéíóú", "aeiou")) }
+        found = workspace.categories.find { |c| c.name.casecmp?(cat_name) }
+        return found if found
+      end
+    end
+
+    workspace.categories.find { |c| c.name.casecmp?("Otros") } || workspace.categories.first
+  end
+
+  def self.default_help_response(user)
+    {
+      handled: true,
+      used_api: false,
+      intent: "chat",
+      reply: "Hola #{user.name}! 🤖 Puedes decirme cosas como:\n- *\"Gasté 15$ en hamburguesas y 200 bs en taxi\"*\n- *\"Cobré 450$ de sueldo quincenal\"*\n- *\"¿Cuánto me queda para gastar hoy?\"*",
+      created_transactions: []
+    }
   end
 
   def self.execute_extracted_transactions(parsed_json, workspace)
