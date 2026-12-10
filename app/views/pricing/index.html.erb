@@ -1,0 +1,113 @@
+<div class="space-y-8 py-4">
+  <div class="text-center max-w-2xl mx-auto space-y-2">
+    <span class="text-[11px] font-mono uppercase font-bold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+      Planes Simples y Transparentes
+    </span>
+    <h1 class="text-2xl sm:text-3xl font-black text-theme-primary tracking-tight">
+      Desbloquea el poder completo de FinanzasAI
+    </h1>
+    <p class="text-xs sm:text-sm text-theme-secondary">
+      Mucho más potente que un bot de WhatsApp: interfaz visual, IA multimodal y sincronización automática con tu propio Google Sheets.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-5xl mx-auto">
+    <!-- Plan Free -->
+    <div class="bg-theme-card border border-theme rounded-3xl p-6 flex flex-col justify-between">
+      <div>
+        <div class="text-xs font-bold uppercase tracking-wider text-theme-secondary">Inicial</div>
+        <div class="mt-2 flex items-baseline gap-1">
+          <span class="text-3xl font-black text-theme-primary">$0</span>
+          <span class="text-xs text-theme-secondary">/ siempre</span>
+        </div>
+        <p class="text-xs text-theme-secondary mt-2">Ideal para probar la app y llevar tu control manual.</p>
+
+        <ul class="mt-5 space-y-2.5 text-xs text-theme-primary">
+          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> 1 Espacio de trabajo (Personal)</li>
+          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Registro manual ilimitado</li>
+          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Tasa BCV automática + vista dual USD/Bs</li>
+          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> <%= User::FREE_AI_LIMIT %> consultas con Gemini IA</li>
+          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Reporte imprimible y descarga CSV</li>
+          <li class="flex items-center gap-2 text-theme-secondary"><span>✕</span> Sin sincronización automática a Google Sheets</li>
+        </ul>
+      </div>
+
+      <div class="mt-6">
+        <% if user_signed_in? && current_user.free? %>
+          <div class="w-full py-2.5 rounded-xl bg-theme-sub text-center text-xs font-bold text-theme-secondary">Plan Actual</div>
+        <% elsif !user_signed_in? %>
+          <%= link_to "Comenzar Gratis", new_user_registration_path, class: "block w-full py-2.5 rounded-xl bg-theme-sub hover:opacity-90 text-center text-xs font-bold text-theme-primary transition" %>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Plan Fundador Lifetime (Destacado) -->
+    <div class="bg-theme-card border-2 border-emerald-500 rounded-3xl p-6 flex flex-col justify-between relative shadow-xl shadow-emerald-500/10">
+      <div class="absolute -top-3 right-6 px-3 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black uppercase tracking-wider">
+        Más Popular • Pago Único
+      </div>
+
+      <div>
+        <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">Fundador Lifetime</div>
+        <div class="mt-2 flex items-baseline gap-1">
+          <span class="text-3xl font-black text-theme-primary">$9</span>
+          <span class="text-xs text-theme-secondary">USD único pago</span>
+        </div>
+        <p class="text-xs text-theme-secondary mt-2">Paga una sola vez y ten el sistema completo con Google Sheets para siempre.</p>
+
+        <ul class="mt-5 space-y-2.5 text-xs text-theme-primary">
+          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> <strong>Sincronización en vivo con Google Sheets</strong></li>
+          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Plantilla maestra clonada en tu Drive</li>
+          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Espacios ilimitados (Personal, Pareja, Negocio)</li>
+          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Gemini IA ilimitado (Voz, Texto y Recibos)</li>
+          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Descarga Excel (.csv) e Impresión PDF</li>
+        </ul>
+      </div>
+
+      <div class="mt-6">
+        <% if user_signed_in? && current_user.lifetime? %>
+          <div class="w-full py-3 rounded-xl bg-emerald-500/20 text-emerald-400 text-center text-xs font-bold">✓ Plan Activo</div>
+        <% elsif @lifetime_url.present? %>
+          <%= link_to "Obtener Acceso Lifetime ($9)", @lifetime_url, target: "_blank", rel: "noopener", class: "block w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-center text-xs font-black shadow-lg transition" %>
+        <% elsif @whatsapp_url.present? %>
+          <%= link_to "Activar Lifetime por WhatsApp ($9)", @whatsapp_url, target: "_blank", rel: "noopener", class: "block w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-center text-xs font-black shadow-lg transition" %>
+        <% else %>
+          <div class="w-full py-3 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-center text-[11px] font-semibold">
+            Configura CHECKOUT_LIFETIME_URL en tu servidor
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Plan Pro Emprendedor -->
+    <div class="bg-theme-card border border-theme rounded-3xl p-6 flex flex-col justify-between">
+      <div>
+        <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Pro Emprendedor</div>
+        <div class="mt-2 flex items-baseline gap-1">
+          <span class="text-3xl font-black text-theme-primary">$4</span>
+          <span class="text-xs text-theme-secondary">/ mes</span>
+        </div>
+        <p class="text-xs text-theme-secondary mt-2">Para negocios con alto volumen de movimientos y soporte prioritario.</p>
+
+        <ul class="mt-5 space-y-2.5 text-xs text-theme-primary">
+          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Todo lo del plan Lifetime</li>
+          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Múltiples negocios separados</li>
+          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Análisis predictivo y alertas Gemini</li>
+          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Soporte prioritario de plantillas</li>
+        </ul>
+      </div>
+
+      <div class="mt-6">
+        <% if user_signed_in? && current_user.pro? %>
+          <div class="w-full py-3 rounded-xl bg-amber-500/20 text-amber-400 text-center text-xs font-bold">✓ Plan Activo</div>
+        <% elsif @pro_url.present? %>
+          <%= link_to "Suscribirse Pro ($4/mes)", @pro_url, target: "_blank", rel: "noopener", class: "block w-full py-3 rounded-xl bg-theme-sub hover:border-amber-500/40 border border-theme text-theme-primary text-center text-xs font-bold transition" %>
+        <% else %>
+          <div class="w-full py-3 rounded-xl bg-theme-sub text-theme-secondary text-center text-[11px] font-semibold">
+            Configura CHECKOUT_PRO_URL en tu servidor
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

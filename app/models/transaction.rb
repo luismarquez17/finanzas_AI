@@ -14,11 +14,20 @@ class Transaction < ApplicationRecord
   validates :occurred_at, presence: true
 
   before_validation :set_defaults_and_base_amount
+  after_create_commit :enqueue_sheet_sync
 
   scope :chronological, -> { order(occurred_at: :desc, created_at: :desc) }
   scope :this_month, -> { where(occurred_at: Time.current.beginning_of_month..Time.current.end_of_month) }
 
   private
+
+  def enqueue_sheet_sync
+    return unless workspace&.auto_sync_sheets?
+    return unless workspace.user&.can_sync_sheets?
+    return unless workspace.user&.google_access_token.present? || workspace.user&.google_refresh_token.present?
+
+    AppendTransactionToSheetJob.perform_later(id)
+  end
 
   def set_defaults_and_base_amount
     self.occurred_at ||= Time.current

@@ -1,0 +1,25 @@
+<div class="max-w-3xl mx-auto py-8 space-y-6">
+  <div>
+    <%= link_to "← Volver", root_path, class: "text-xs text-emerald-400 hover:underline font-semibold" %>
+    <h1 class="text-2xl font-black text-theme-primary mt-2">Política de Privacidad</h1>
+    <p class="text-xs text-theme-secondary mt-1">Última actualización: <%= Date.current.strftime("%d/%m/%Y") %></p>
+  </div>
+
+  <div class="bg-theme-card border border-theme rounded-3xl p-6 space-y-4 text-xs sm:text-sm text-theme-secondary leading-relaxed">
+    <p>
+      En <strong>FinanzasAI</strong> respetamos tu privacidad y protegemos tus datos financieros personales.
+    </p>
+    <h2 class="text-sm font-bold text-theme-primary">1. Datos que recopilamos</h2>
+    <p>
+      Al registrarte con Google OAuth2, recibimos únicamente tu nombre, correo electrónico y los permisos autorizados por ti para crear y actualizar tu hoja de cálculo personal de FinanzasAI en tu Google Drive (scope <code>drive.file</code> y <code>spreadsheets</code>).
+    </p>
+    <h2 class="text-sm font-bold text-theme-primary">2. Uso de los permisos de Google</h2>
+    <p>
+      FinanzasAI <strong>no lee ni accede a otros archivos de tu Google Drive</strong>. Únicamente crea o clona la hoja de cálculo de tu espacio de trabajo y añade las filas correspondientes a tus movimientos registrados.
+    </p>
+    <h2 class="text-sm font-bold text-theme-primary">3. Propiedad de tus datos</h2>
+    <p>
+      Tus registros financieros son tuyos. Puedes exportarlos en cualquier momento en formato CSV/Excel, imprimirlos o consultarlos directamente en tu Google Sheets.
+    </p>
+  </div>
+</div>

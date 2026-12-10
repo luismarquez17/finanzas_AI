@@ -10,9 +10,14 @@ class WorkspacesController < ApplicationController
   end
 
   def create
+    unless current_user.can_create_workspace?
+      redirect_to pricing_path, alert: "El plan Gratis incluye 1 espacio. Actualiza a Lifetime o Pro para crear espacios ilimitados (Negocio, Pareja, Hogar)." and return
+    end
+
     @workspace = current_user.workspaces.build(workspace_params)
 
     if @workspace.save
+      User::DEFAULT_CATEGORIES.each { |cat| @workspace.categories.create!(cat) }
       session[:workspace_id] = @workspace.id
       redirect_to root_path, notice: "Espacio '#{@workspace.name}' creado exitosamente."
     else
@@ -47,6 +52,45 @@ class WorkspacesController < ApplicationController
     else
       redirect_back(fallback_location: root_path, notice: "Tasa mantenida en #{workspace.active_usd_to_ves_rate} Bs/USD.")
     end
+  end
+
+  def connect_sheet
+    workspace = current_workspace
+
+    unless current_user.can_sync_sheets?
+      redirect_to pricing_path, alert: "La sincronización automática con Google Sheets es una función Pro / Lifetime." and return
+    end
+
+    unless current_user.has_google_credentials?
+      redirect_to reports_path, alert: "Primero debes iniciar sesión con Google para autorizar el acceso a tu Google Drive." and return
+    end
+
+    service = GoogleSheetsSyncService.new(current_user)
+    service.provision_spreadsheet!(workspace)
+    synced = service.sync_pending_transactions!(workspace)
+
+    redirect_to reports_path, notice: "¡Google Sheet conectado! Se sincronizaron #{synced} movimientos."
+  rescue StandardError => e
+    Rails.logger.error("Google Sheets connect error: #{e.message}")
+    redirect_to reports_path, alert: "No se pudo conectar con Google Sheets: #{e.message}"
+  end
+
+  def sync_sheets
+    workspace = current_workspace
+
+    unless current_user.can_sync_sheets?
+      redirect_to pricing_path, alert: "Actualiza tu plan para sincronizar con Google Sheets." and return
+    end
+
+    unless current_user.has_google_credentials?
+      redirect_to reports_path, alert: "Inicia sesión con Google para sincronizar tus movimientos." and return
+    end
+
+    synced = GoogleSheetsSyncService.new(current_user).sync_pending_transactions!(workspace)
+    redirect_to reports_path, notice: "Sincronización completada: #{synced} movimientos enviados a Google Sheets."
+  rescue StandardError => e
+    Rails.logger.error("Google Sheets sync error: #{e.message}")
+    redirect_to reports_path, alert: "Error al sincronizar con Google Sheets: #{e.message}"
   end
 
   private

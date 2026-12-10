@@ -1,0 +1,71 @@
+<div class="space-y-12 py-6">
+  <!-- Hero Section -->
+  <section class="text-center max-w-3xl mx-auto space-y-6 pt-4">
+    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
+      <span>⚡</span>
+      <span>App Móvil + Google Sheets Automático + Gemini IA</span>
+    </div>
+
+    <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-theme-primary leading-tight">
+      Olvídate de llenar celdas en Excel desde el teléfono.
+    </h1>
+
+    <p class="text-sm sm:text-base text-theme-secondary max-w-2xl mx-auto leading-relaxed">
+      Dile a <strong>FinanzasAI</strong> lo que gastaste por voz, texto o foto. La app calcula tu sueldo restante en tiempo real, convierte <strong>USD y Bolívares</strong> con la tasa del día y guarda todo automáticamente en tu propio <strong>Google Sheets</strong>.
+    </p>
+
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+      <%= button_to user_google_oauth2_omniauth_authorize_path, method: :post, data: { turbo: false }, class: "w-full sm:w-auto flex items-center justify-center gap-3 bg-white hover:bg-slate-100 text-slate-900 font-bold py-3.5 px-6 rounded-2xl shadow-xl transition active:scale-95 cursor-pointer text-sm" do %>
+        <svg class="w-5 h-5" viewBox="0 0 24 24">
+          <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.5 1 3.7 3.6 1.9 7.3l3.7 2.9C6.5 7.3 9 5 12 5z"/>
+          <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.3H12v4.6h6.5c-.3 1.5-1.1 2.8-2.4 3.7l3.7 2.9c2.2-2 3.7-5 3.7-8.9z"/>
+          <path fill="#FBBC05" d="M5.6 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.9 7.3C.7 9.7 0 12.3 0 15.1s.7 5.4 1.9 7.8l3.7-2.9z"/>
+          <path fill="#34A853" d="M12 23.5c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3 0-5.5-2.3-6.4-5.2L1.9 16.5C3.7 20.2 7.5 23.5 12 23.5z"/>
+        </svg>
+        <span>Comenzar Gratis con Google</span>
+      <% end %>
+
+      <%= link_to "Ver Planes y Precios", pricing_path, class: "w-full sm:w-auto py-3.5 px-6 rounded-2xl bg-theme-card border border-theme hover:border-emerald-500/40 text-theme-primary font-bold text-sm transition" %>
+    </div>
+
+    <div class="text-xs text-theme-secondary">
+      ¿Ya tienes cuenta?
+      <%= link_to "Inicia sesión aquí", new_user_session_path, class: "text-emerald-400 font-semibold hover:underline" %>
+    </div>
+  </section>
+
+  <!-- 3 Value Props -->
+  <section class="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-5xl mx-auto">
+    <div class="bg-theme-card border border-theme rounded-3xl p-6 space-y-2">
+      <div class="text-2xl">🤖</div>
+      <h3 class="text-sm font-bold text-theme-primary">Registro en 3 Segundos con IA</h3>
+      <p class="text-xs text-theme-secondary leading-relaxed">
+        Escribe o dicta <em>"Gasté 15$ en almuerzo y 200 bs en taxi"</em>. Gemini extrae montos, monedas y categorías al instante.
+      </p>
+    </div>
+
+    <div class="bg-theme-card border border-theme rounded-3xl p-6 space-y-2">
+      <div class="text-2xl">📊</div>
+      <h3 class="text-sm font-bold text-theme-primary">Conectado a tu Google Sheets</h3>
+      <p class="text-xs text-theme-secondary leading-relaxed">
+        Cada gasto se envía automáticamente a una hoja de cálculo en tu Google Drive, además de poder descargar Excel (.csv) o imprimir en PDF.
+      </p>
+    </div>
+
+    <div class="bg-theme-card border border-theme rounded-3xl p-6 space-y-2">
+      <div class="text-2xl">🇻🇪</div>
+      <h3 class="text-sm font-bold text-theme-primary">Sueldo Base + Doble Moneda</h3>
+      <p class="text-xs text-theme-secondary leading-relaxed">
+        Tasa oficial del día actualizada automáticamente, vista en USD y Bs entre paréntesis, y cálculo de tu gasto diario recomendado.
+      </p>
+    </div>
+  </section>
+
+  <!-- Legal Footer -->
+  <footer class="text-center text-xs text-theme-secondary pt-6 border-t border-theme flex flex-wrap items-center justify-center gap-4">
+    <span>© <%= Time.current.year %> FinanzasAI</span>
+    <%= link_to "Política de Privacidad", privacy_path, class: "hover:text-theme-primary underline" %>
+    <%= link_to "Términos de Servicio", terms_path, class: "hover:text-theme-primary underline" %>
+    <%= link_to "Planes", pricing_path, class: "hover:text-theme-primary underline" %>
+  </footer>
+</div>

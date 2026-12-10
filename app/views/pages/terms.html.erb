@@ -1,0 +1,22 @@
+<div class="max-w-3xl mx-auto py-8 space-y-6">
+  <div>
+    <%= link_to "← Volver", root_path, class: "text-xs text-emerald-400 hover:underline font-semibold" %>
+    <h1 class="text-2xl font-black text-theme-primary mt-2">Términos de Servicio</h1>
+    <p class="text-xs text-theme-secondary mt-1">Última actualización: <%= Date.current.strftime("%d/%m/%Y") %></p>
+  </div>
+
+  <div class="bg-theme-card border border-theme rounded-3xl p-6 space-y-4 text-xs sm:text-sm text-theme-secondary leading-relaxed">
+    <h2 class="text-sm font-bold text-theme-primary">1. Descripción del servicio</h2>
+    <p>
+      FinanzasAI es una herramienta de organización financiera personal y de emprendedores que permite registrar movimientos mediante formularios, inteligencia artificial y sincronización con Google Sheets.
+    </p>
+    <h2 class="text-sm font-bold text-theme-primary">2. Planes y pagos</h2>
+    <p>
+      Ofrecemos un plan gratuito con funciones básicas y planes de pago (Lifetime y Pro) con acceso a sincronización automática con Google Sheets, múltiples espacios de trabajo e IA ampliada.
+    </p>
+    <h2 class="text-sm font-bold text-theme-primary">3. Responsabilidad</h2>
+    <p>
+      FinanzasAI ofrece información estimada de conversión de divisas y análisis asistido por IA con fines informativos. No sustituye asesoría contable, fiscal o financiera profesional.
+    </p>
+  </div>
+</div>

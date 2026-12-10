@@ -32,8 +32,12 @@
         </div>
       </div>
 
-      <!-- Tutorial reset button -->
-      <%= button_to "Ver Tutorial de nuevo", users_reset_onboarding_path, method: :post, class: "px-3.5 py-2 rounded-xl bg-theme-sub border border-theme text-theme-secondary hover:text-white text-xs font-semibold transition" %>
+      <div class="flex items-center gap-2 flex-wrap">
+        <% if current_user.free? %>
+          <%= link_to "⭐ Mejorar Plan", pricing_path, class: "px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-bold transition" %>
+        <% end %>
+        <%= button_to "Ver Tutorial de nuevo", users_reset_onboarding_path, method: :post, class: "px-3.5 py-2 rounded-xl bg-theme-sub border border-theme text-theme-secondary hover:text-white text-xs font-semibold transition" %>
+      </div>
     </div>
   </div>
 

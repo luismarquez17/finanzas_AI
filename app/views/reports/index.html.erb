@@ -10,12 +10,17 @@
       <h1 class="text-xl sm:text-2xl font-black text-theme-primary tracking-tight mt-0.5">
         Estado de Cuenta • <%= @workspace.name %>
       </h1>
-      <p class="text-xs text-theme-secondary mt-1">Listo para imprimir en PDF o exportar a Google Sheets</p>
+      <p class="text-xs text-theme-secondary mt-1">Imprime en PDF, descarga en Excel (.csv) o sincroniza con Google Sheets</p>
     </div>
 
-    <div class="flex items-center gap-3">
-      <button type="button" 
-              onclick="window.print()" 
+    <div class="flex items-center gap-2 flex-wrap">
+      <%= link_to reports_path(format: :csv, month: @month.strftime("%Y-%m-%d")), class: "px-3.5 py-2.5 rounded-xl bg-theme-sub border border-theme hover:border-emerald-500/40 text-theme-primary font-bold text-xs flex items-center gap-2 transition" do %>
+        <span>📥</span>
+        <span>Descargar Excel (.csv)</span>
+      <% end %>
+
+      <button type="button"
+              onclick="window.print()"
               class="px-4 py-2.5 rounded-xl bg-theme-accent hover:opacity-90 text-slate-950 font-bold text-xs flex items-center gap-2 shadow-lg shadow-emerald-500/20 active:scale-95 transition cursor-pointer">
         <span>🖨️</span>
         <span>Imprimir / Guardar PDF</span>
@@ -30,15 +35,45 @@
         📊
       </div>
       <div>
-        <h4 class="text-xs font-bold text-white">Sincronización con Google Sheets</h4>
-        <p class="text-[11px] text-slate-400">
-          <%= @workspace.google_sheet_id.present? ? "Conectado a tu hoja de cálculo en Google Drive." : "Conexión automática lista con tu cuenta de Google." %>
+        <h4 class="text-xs font-bold text-white flex items-center gap-2">
+          <span>Sincronización con Google Sheets</span>
+          <% if @workspace.google_sheet_id.present? %>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-mono">✓ Conectado</span>
+          <% end %>
+        </h4>
+        <p class="text-[11px] text-slate-400 mt-0.5">
+          <% if @workspace.google_sheet_id.present? %>
+            Cada gasto que registres se guarda automáticamente en tu hoja de cálculo en Google Drive.
+            <% if @pending_sync_count.positive? %>
+              <strong class="text-amber-400">(<%= @pending_sync_count %> pendientes por sincronizar)</strong>
+            <% end %>
+          <% else %>
+            Crea o clona tu plantilla en Google Drive para ver tus finanzas en tiempo real desde Excel/Sheets.
+          <% end %>
         </p>
       </div>
     </div>
 
-    <div class="text-xs font-mono text-emerald-400 font-bold">
-      <%= @workspace.auto_sync_sheets ? "✓ Auto-Sync Activo" : "Sync Manual" %>
+    <div class="flex items-center gap-2 flex-wrap shrink-0">
+      <% if !current_user.can_sync_sheets? %>
+        <%= link_to pricing_path, class: "px-3.5 py-2 rounded-xl bg-amber-500/20 border border-amber-500/30 text-amber-300 hover:bg-amber-500/30 text-xs font-bold transition" do %>
+          ⭐ Desbloquear Google Sheets
+        <% end %>
+      <% elsif !current_user.has_google_credentials? %>
+        <%= button_to user_google_oauth2_omniauth_authorize_path, method: :post, data: { turbo: false }, class: "px-3.5 py-2 rounded-xl bg-white text-slate-900 hover:bg-slate-100 text-xs font-bold transition cursor-pointer" do %>
+          Autorizar Google Drive
+        <% end %>
+      <% elsif @workspace.google_sheet_id.present? %>
+        <%= link_to @workspace.google_sheet_url, target: "_blank", rel: "noopener", class: "px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs transition flex items-center gap-1.5" do %>
+          <span>Abrir mi Sheet</span>
+          <span>↗</span>
+        <% end %>
+        <% if @pending_sync_count.positive? %>
+          <%= button_to "Sincronizar (#{@pending_sync_count})", sync_sheets_workspaces_path, method: :post, class: "px-3.5 py-2 rounded-xl bg-theme-sub border border-theme text-theme-primary hover:border-emerald-500/40 text-xs font-bold transition cursor-pointer" %>
+        <% end %>
+      <% else %>
+        <%= button_to "Crear y Conectar Sheet", connect_sheet_workspaces_path, method: :post, class: "px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs shadow-md transition cursor-pointer" %>
+      <% end %>
     </div>
   </div>
 

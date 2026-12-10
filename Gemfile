@@ -8,8 +8,9 @@ gem "rails", "~> 8.0.2"
 # Asset pipeline
 gem "propshaft"
 
-# Compatibility with Rails 8 JSON encoder
+# Compatibility with Rails 8 JSON encoder & Ruby 3.4 CSV
 gem "json", "~> 2.10"
+gem "csv"
 
 # Use postgresql as the database for Active Record
 gem "pg", "~> 1.1"

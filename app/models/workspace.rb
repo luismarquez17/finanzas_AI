@@ -64,4 +64,10 @@ class Workspace < ApplicationRecord
   def active_usd_to_ves_rate
     ::ExchangeRateService.usd_to_ves_rate(self)
   end
+
+  def google_sheet_url
+    return nil if google_sheet_id.blank?
+
+    "https://docs.google.com/spreadsheets/d/#{google_sheet_id}/edit"
+  end
 end

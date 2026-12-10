@@ -75,6 +75,34 @@ class User < ApplicationRecord
     nil
   end
 
+  FREE_AI_LIMIT = 15
+
+  def has_google_credentials?
+    google_access_token.present? || google_refresh_token.present?
+  end
+
+  def paid_plan?
+    lifetime? || pro?
+  end
+
+  def can_use_ai?
+    paid_plan? || ai_credits_used < FREE_AI_LIMIT
+  end
+
+  def remaining_ai_credits
+    return Float::INFINITY if paid_plan?
+
+    [FREE_AI_LIMIT - ai_credits_used, 0].max
+  end
+
+  def can_sync_sheets?
+    paid_plan?
+  end
+
+  def can_create_workspace?
+    paid_plan? || workspaces.count < 1
+  end
+
   private
 
   def provision_default_workspace

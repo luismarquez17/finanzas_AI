@@ -12,6 +12,17 @@ Rails.application.routes.draw do
   get "manifest.json" => "pwa#manifest", as: :pwa_manifest
   get "service-worker.js" => "pwa#service_worker", as: :pwa_service_worker
 
+  # Public pages (Landing, Pricing & Legal for Google OAuth verification)
+  get "welcome", to: "pages#landing", as: :landing
+  get "privacy", to: "pages#privacy", as: :privacy
+  get "terms",   to: "pages#terms",   as: :terms
+  get "pricing", to: "pricing#index", as: :pricing
+
+  # Payment Webhooks (Stripe / LemonSqueezy / Hotmart / n8n)
+  namespace :webhooks do
+    post "payments", to: "payments#create"
+  end
+
   # App routes
   root to: "dashboard#index"
 
@@ -20,6 +31,8 @@ Rails.application.routes.draw do
     collection do
       post :update_salary
       post :refresh_rate
+      post :connect_sheet
+      post :sync_sheets
     end
   end
 
