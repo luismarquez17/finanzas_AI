@@ -141,9 +141,9 @@ export default class extends Controller {
     bubble.className = `flex ${isUser ? "justify-end" : "justify-start"} animate-in fade-in slide-in-from-bottom-2 duration-200`
 
     const inner = document.createElement("div")
-    inner.className = `max-w-[85%] rounded-2xl px-4 py-2.5 text-xs leading-relaxed ${
+    inner.className = `max-w-[85%] rounded-2xl px-4 py-2.5 text-xs leading-relaxed break-words ${
       isUser
-        ? "bg-emerald-500 text-slate-950 font-semibold rounded-br-none shadow-md"
+        ? "bg-emerald-500 text-slate-950 font-semibold rounded-br-none shadow-md whitespace-pre-wrap"
         : "bg-slate-800 text-slate-100 rounded-bl-none border border-slate-700/60 shadow-md whitespace-pre-line"
     }`
     inner.innerText = text

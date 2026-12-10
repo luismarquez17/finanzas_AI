@@ -355,10 +355,12 @@
 
               <!-- Multi-line Auto-expanding Textarea (like Gemini mobile / WhatsApp) -->
               <textarea rows="1"
+                        wrap="soft"
                         data-ai-chat-target="input"
                         data-action="keydown->ai-chat#handleKeydown input->ai-chat#autoResize"
+                        oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,128)+'px';"
                         placeholder="Escribe o habla... Ej. Gasté 20$ en súper"
-                        class="flex-1 bg-theme-sub border border-theme rounded-2xl px-3.5 py-2.5 text-sm sm:text-xs text-theme-primary placeholder-slate-500 focus:outline-none focus:border-emerald-500 resize-none leading-relaxed max-h-32 overflow-y-auto"></textarea>
+                        class="flex-1 min-w-0 w-full bg-theme-sub border border-theme rounded-2xl px-3.5 py-2.5 text-sm sm:text-xs text-theme-primary placeholder-slate-500 focus:outline-none focus:border-emerald-500 resize-none leading-relaxed max-h-32 overflow-y-auto overflow-x-hidden whitespace-pre-wrap break-words"></textarea>
 
               <!-- Send Button -->
               <button type="button" data-action="click->ai-chat#send" class="p-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold transition shrink-0">
