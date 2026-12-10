@@ -4,6 +4,9 @@ require "test_helper"
 
 class GeminiServiceTest < ActiveSupport::TestCase
   setup do
+    @previous_gemini_key = ENV["GEMINI_API_KEY"]
+    ENV["GEMINI_API_KEY"] = nil
+
     @user = User.create!(
       email: "ai_tester_#{SecureRandom.hex(4)}@finanzas.ai",
       password: "password123",
@@ -11,6 +14,10 @@ class GeminiServiceTest < ActiveSupport::TestCase
     )
     @workspace = @user.default_workspace
     @workspace.update!(monthly_salary: 500.0)
+  end
+
+  teardown do
+    ENV["GEMINI_API_KEY"] = @previous_gemini_key
   end
 
   test "parses expenses in USD and VES from text and creates transactions" do

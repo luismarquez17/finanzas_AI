@@ -4,7 +4,10 @@ require "net/http"
 require "json"
 
 class GeminiService
-  API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent"
+  def self.api_url
+    model = ENV.fetch("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    "https://generativelanguage.googleapis.com/v1beta/models/#{model}:generateContent"
+  end
 
   def self.process_message(message:, workspace:, user:, image_base64: nil)
     api_key = ENV["GEMINI_API_KEY"]
@@ -60,7 +63,7 @@ class GeminiService
          }
     PROMPT
 
-    uri = URI("#{API_URL}?key=#{api_key}")
+    uri = URI("#{api_url}?key=#{api_key}")
     http = Net::HTTP.new(uri.host, uri.port)
     http.use_ssl = true
     http.open_timeout = 10
