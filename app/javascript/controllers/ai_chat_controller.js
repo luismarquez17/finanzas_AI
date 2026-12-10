@@ -23,6 +23,16 @@ export default class extends Controller {
     }
   }
 
+  autoResize() {
+    const el = this.inputTarget
+    el.style.height = "auto"
+    el.style.height = `${Math.min(el.scrollHeight, 128)}px`
+  }
+
+  resetHeight() {
+    this.inputTarget.style.height = "auto"
+  }
+
   async send() {
     const text = this.inputTarget.value.trim()
     const file = this.imageInputTarget.files[0]
@@ -32,6 +42,7 @@ export default class extends Controller {
     // Append user bubble
     this.appendMessage(text || "📎 Foto adjunta", "user")
     this.inputTarget.value = ""
+    this.resetHeight()
 
     // Show AI typing indicator
     const typingId = this.showTypingIndicator()

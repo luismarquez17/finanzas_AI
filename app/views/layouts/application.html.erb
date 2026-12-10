@@ -341,7 +341,7 @@
 
           <!-- Chat Input Bar -->
           <div class="p-3 border-t border-theme bg-theme-sub/40">
-            <div class="flex items-center gap-2">
+            <div class="flex items-end gap-2">
               <!-- Upload Image Button -->
               <label class="p-2.5 rounded-xl bg-theme-sub hover:bg-slate-700/60 text-theme-secondary hover:text-white cursor-pointer transition shrink-0" title="Subir factura o foto de recibo">
                 <input type="file" accept="image/*" class="hidden" data-ai-chat-target="imageInput" data-action="change->ai-chat#handleImageChange">
@@ -353,12 +353,12 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
               </button>
 
-              <!-- Text Input -->
-              <input type="text" 
-                     data-ai-chat-target="input" 
-                     data-action="keydown->ai-chat#handleKeydown"
-                     placeholder="Escribe o habla... Ej. Gasté 20$ en súper" 
-                     class="flex-1 bg-theme-sub border border-theme rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+              <!-- Multi-line Auto-expanding Textarea (like Gemini mobile / WhatsApp) -->
+              <textarea rows="1"
+                        data-ai-chat-target="input"
+                        data-action="keydown->ai-chat#handleKeydown input->ai-chat#autoResize"
+                        placeholder="Escribe o habla... Ej. Gasté 20$ en súper"
+                        class="flex-1 bg-theme-sub border border-theme rounded-2xl px-3.5 py-2.5 text-sm sm:text-xs text-theme-primary placeholder-slate-500 focus:outline-none focus:border-emerald-500 resize-none leading-relaxed max-h-32 overflow-y-auto"></textarea>
 
               <!-- Send Button -->
               <button type="button" data-action="click->ai-chat#send" class="p-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold transition shrink-0">
