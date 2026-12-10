@@ -2,7 +2,7 @@
 
 class ApplicationController < ActionController::Base
   before_action :authenticate_user!
-  helper_method :current_workspace, :available_workspaces
+  helper_method :current_workspace, :available_workspaces, :current_tutorial_area, :should_show_tutorial?
 
   def current_workspace
     return nil unless current_user
@@ -20,5 +20,22 @@ class ApplicationController < ActionController::Base
     return [] unless current_user
 
     @available_workspaces ||= current_user.workspaces.order(:name)
+  end
+
+  def current_tutorial_area
+    case controller_name
+    when "dashboard"    then "dashboard"
+    when "transactions" then action_name == "index" ? "transactions" : nil
+    when "categories"   then action_name == "index" ? "categories" : nil
+    when "reports"      then "reports"
+    when "workspaces"   then action_name == "index" ? "workspaces" : nil
+    else nil
+    end
+  end
+
+  def should_show_tutorial?
+    return false unless current_user && current_tutorial_area
+
+    !current_user.tutorial_seen?(current_tutorial_area)
   end
 end

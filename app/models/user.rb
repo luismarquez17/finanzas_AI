@@ -103,6 +103,25 @@ class User < ApplicationRecord
     paid_plan? || workspaces.count < 1
   end
 
+  def tutorial_seen?(area)
+    key = area.to_s
+    return true if key == "dashboard" && onboarded?
+
+    (seen_tutorials || {})[key] == true
+  end
+
+  def mark_tutorial_seen!(area)
+    key = area.to_s
+    updated = (seen_tutorials || {}).merge(key => true)
+    attrs = { seen_tutorials: updated }
+    attrs[:onboarded] = true if key == "dashboard"
+    update!(attrs)
+  end
+
+  def reset_all_tutorials!
+    update!(onboarded: false, seen_tutorials: {})
+  end
+
   private
 
   def provision_default_workspace

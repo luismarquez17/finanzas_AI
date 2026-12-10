@@ -36,13 +36,13 @@
         <% if current_user.free? %>
           <%= link_to "⭐ Mejorar Plan", pricing_path, class: "px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-bold transition" %>
         <% end %>
-        <%= button_to "Ver Tutorial de nuevo", users_reset_onboarding_path, method: :post, class: "px-3.5 py-2 rounded-xl bg-theme-sub border border-theme text-theme-secondary hover:text-white text-xs font-semibold transition" %>
+        <%= button_to "Ver Tutorial de nuevo", users_reset_onboarding_path, method: :post, id: "reset-tutorials-btn", class: "px-3.5 py-2 rounded-xl bg-theme-sub border border-theme text-theme-secondary hover:text-white text-xs font-semibold transition" %>
       </div>
     </div>
   </div>
 
   <!-- Theme selector card -->
-  <div class="bg-theme-card border border-theme rounded-2xl p-5 shadow-sm">
+  <div id="theme-selector-card" class="bg-theme-card border border-theme rounded-2xl p-5 shadow-sm">
     <h3 class="text-xs font-bold uppercase tracking-wider text-theme-secondary mb-3">Temas de la Aplicación</h3>
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" data-controller="theme">
       <button type="button" data-action="click->theme#change" data-theme="cyber_emerald" class="p-3 rounded-xl border border-theme bg-slate-950 text-left hover:border-emerald-500 transition">
@@ -72,7 +72,7 @@
   </div>
 
   <!-- Workspaces list -->
-  <div class="space-y-3">
+  <div id="workspaces-list-section" class="space-y-3">
     <h2 class="text-xs font-bold uppercase tracking-wider text-theme-secondary px-1">Tus Espacios de Trabajo</h2>
     <% @workspaces.each do |ws| %>
       <div class="bg-theme-card border <%= ws == current_workspace ? 'border-emerald-500/40 bg-emerald-500/[0.02]' : 'border-theme' %> rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">

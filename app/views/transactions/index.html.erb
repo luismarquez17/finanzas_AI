@@ -1,7 +1,7 @@
 <div class="py-4 space-y-4">
   <div class="flex items-center justify-between">
     <h1 class="text-lg font-bold text-white">Todos los Movimientos</h1>
-    <div class="flex gap-2">
+    <div id="transactions-quick-actions" class="flex gap-2">
       <%= link_to new_transaction_path(type: "income"), class: "px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold" do %>
         + Ingreso
       <% end %>
@@ -12,7 +12,7 @@
   </div>
 
   <% if @transactions_by_date.any? %>
-    <div class="space-y-4">
+    <div id="transactions-list" class="space-y-4">
       <% @transactions_by_date.each do |date, transactions| %>
         <div>
           <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 px-1">

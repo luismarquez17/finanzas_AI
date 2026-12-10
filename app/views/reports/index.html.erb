@@ -13,7 +13,7 @@
       <p class="text-xs text-theme-secondary mt-1">Imprime en PDF, descarga en Excel (.csv) o sincroniza con Google Sheets</p>
     </div>
 
-    <div class="flex items-center gap-2 flex-wrap">
+    <div id="reports-export-actions" class="flex items-center gap-2 flex-wrap">
       <%= link_to reports_path(format: :csv, month: @month.strftime("%Y-%m-%d")), class: "px-3.5 py-2.5 rounded-xl bg-theme-sub border border-theme hover:border-emerald-500/40 text-theme-primary font-bold text-xs flex items-center gap-2 transition" do %>
         <span>📥</span>
         <span>Descargar Excel (.csv)</span>
@@ -29,7 +29,7 @@
   </div>
 
   <!-- Google Sheets Sync Banner (No-print) -->
-  <div class="bg-gradient-to-r from-emerald-500/10 via-teal-500/5 to-transparent border border-emerald-500/20 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+  <div id="sheets-sync-banner" class="bg-gradient-to-r from-emerald-500/10 via-teal-500/5 to-transparent border border-emerald-500/20 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
     <div class="flex items-center gap-3">
       <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-xl shrink-0">
         📊

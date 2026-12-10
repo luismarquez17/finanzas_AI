@@ -79,7 +79,7 @@
 
     <!-- KPI 3: Dinero Disponible Real -->
     <% rem_salary = @workspace.salary_remaining(@month) %>
-    <div class="bg-theme-card border <%= rem_salary.positive? ? 'border-emerald-500/30 bg-emerald-500/[0.03]' : 'border-rose-500/40 bg-rose-500/[0.03]' %> rounded-2xl p-4 shadow-sm relative overflow-hidden group">
+    <div id="kpi-available" class="bg-theme-card border <%= rem_salary.positive? ? 'border-emerald-500/30 bg-emerald-500/[0.03]' : 'border-rose-500/40 bg-rose-500/[0.03]' %> rounded-2xl p-4 shadow-sm relative overflow-hidden group">
       <div class="flex items-center justify-between text-xs text-theme-secondary mb-1.5">
         <span class="font-bold text-theme-primary">Dinero Disponible Real</span>
         <span class="text-xs px-2 py-0.5 rounded-full font-bold <%= rem_salary.positive? ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400' %>">
@@ -114,7 +114,7 @@
   <!-- ============================================== -->
   <!-- CONVERSOR RÁPIDO & TASA EN VIVO (Card Destacada) -->
   <!-- ============================================== -->
-  <div class="bg-theme-card border border-theme rounded-2xl p-4 shadow-sm">
+  <div id="dashboard-converter" class="bg-theme-card border border-theme rounded-2xl p-4 shadow-sm">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-theme-sub border border-theme flex items-center justify-center text-xl shrink-0">

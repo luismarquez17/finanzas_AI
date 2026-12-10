@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_17_230111) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_10_164030) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -75,6 +75,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_17_230111) do
     t.datetime "updated_at", null: false
     t.string "theme_preference", default: "cyber_emerald", null: false
     t.boolean "onboarded", default: false, null: false
+    t.jsonb "seen_tutorials", default: {}, null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["google_uid"], name: "index_users_on_google_uid", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
