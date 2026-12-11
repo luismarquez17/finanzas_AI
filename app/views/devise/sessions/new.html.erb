@@ -1,66 +1,124 @@
-<div class="min-h-[85vh] flex flex-col justify-center py-6">
-  <div class="text-center mb-8">
-    <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-400 shadow-[0_0_25px_rgba(16,185,129,0.4)] text-3xl mb-3">
-      ⚡
-    </div>
-    <h1 class="text-2xl font-black tracking-tight text-white">FinanzasAI</h1>
-    <p class="text-xs text-slate-400 mt-1">Control financiero inteligente para personas y emprendedores</p>
-  </div>
-
-  <div class="bg-slate-900 border border-slate-800/80 rounded-3xl p-6 shadow-2xl backdrop-blur-xl">
-    <!-- Botón Google OAuth2 -->
-    <%= button_to user_google_oauth2_omniauth_authorize_path, method: :post, data: { turbo: false }, class: "w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-100 text-slate-900 font-semibold py-3.5 px-4 rounded-2xl transition shadow-lg active:scale-95" do %>
-      <svg class="w-5 h-5" viewBox="0 0 24 24">
-        <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.5 1 3.7 3.6 1.9 7.3l3.7 2.9C6.5 7.3 9 5 12 5z"/>
-        <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.3H12v4.6h6.5c-.3 1.5-1.1 2.8-2.4 3.7l3.7 2.9c2.2-2 3.7-5 3.7-8.9z"/>
-        <path fill="#FBBC05" d="M5.6 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.9 7.3C.7 9.7 0 12.3 0 15.1s.7 5.4 1.9 7.8l3.7-2.9z"/>
-        <path fill="#34A853" d="M12 23.5c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3 0-5.5-2.3-6.4-5.2L1.9 16.5C3.7 20.2 7.5 23.5 12 23.5z"/>
-      </svg>
-      <span>Continuar con Google</span>
-    <% end %>
-
-    <div class="relative my-6">
-      <div class="absolute inset-0 flex items-center">
-        <div class="w-full border-t border-slate-800"></div>
-      </div>
-      <div class="relative flex justify-center text-xs uppercase">
-        <span class="bg-slate-900 px-3 text-slate-500 font-medium">o con tu email</span>
-      </div>
-    </div>
-
-    <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "space-y-4" }) do |f| %>
-      <div>
-        <%= f.label :email, "Correo Electrónico", class: "block text-xs font-medium text-slate-300 mb-1.5" %>
-        <%= f.email_field :email, autofocus: true, autocomplete: "email", required: true, placeholder: "tu@email.com", class: "w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500" %>
-      </div>
-
-      <div>
-        <%= f.label :password, "Contraseña", class: "block text-xs font-medium text-slate-300 mb-1.5" %>
-        <%= f.password_field :password, autocomplete: "current-password", required: true, placeholder: "••••••••", class: "w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500" %>
-      </div>
-
-      <% if devise_mapping.rememberable? %>
-        <div class="flex items-center justify-between text-xs">
-          <label class="flex items-center gap-2 text-slate-400">
-            <%= f.check_box :remember_me, class: "rounded bg-slate-950 border-slate-800 text-emerald-500 focus:ring-emerald-500/20" %>
-            <span>Recordarme</span>
-          </label>
+<div class="min-h-[85vh] flex items-center justify-center py-4 sm:py-8">
+  <div class="w-full max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+    <!-- Panel izquierdo de valor (solo visible en PC / pantallas grandes) -->
+    <div class="hidden lg:flex lg:col-span-6 flex-col justify-center space-y-6 pr-4">
+      <div class="inline-flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 shadow-[0_0_25px_rgba(16,185,129,0.4)] flex items-center justify-center text-2xl text-slate-950 font-black">
+          ⚡
         </div>
-      <% end %>
+        <div>
+          <span class="text-2xl font-black tracking-tight text-white block leading-none">FinanzasAI</span>
+          <span class="text-[11px] font-mono text-emerald-400 uppercase tracking-wider">Copiloto Inteligente</span>
+        </div>
+      </div>
 
-      <%= f.submit "Iniciar Sesión", class: "w-full py-3.5 px-4 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 font-bold rounded-2xl shadow-lg shadow-emerald-500/20 transition active:scale-95 cursor-pointer text-sm" %>
-    <% end %>
+      <h2 class="text-3xl font-black text-white leading-tight tracking-tight">
+        Controla tu sueldo y sincroniza tus gastos con <span class="text-emerald-400">Google Sheets</span> en segundos.
+      </h2>
 
-    <div class="text-center mt-6 text-xs text-slate-400">
-      ¿No tienes cuenta?
-      <%= link_to "Regístrate gratis", new_user_registration_path, class: "text-emerald-400 font-semibold hover:underline ml-1" %>
+      <p class="text-sm text-slate-400 leading-relaxed">
+        Olvídate de llenar celdas en Excel desde el teléfono. Háblale o escríbele a Gemini y mira tu balance real en USD y Bolívares al instante.
+      </p>
+
+      <div class="space-y-3 pt-2">
+        <div class="flex items-center gap-3 bg-slate-900/70 border border-slate-800/80 rounded-2xl p-3.5">
+          <span class="text-xl p-2 rounded-xl bg-emerald-500/10 text-emerald-400">🤖</span>
+          <div>
+            <div class="text-xs font-bold text-white">Chat Gemini Multimodal</div>
+            <div class="text-[11px] text-slate-400">Registra gastos por texto, voz o foto de recibos.</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 bg-slate-900/70 border border-slate-800/80 rounded-2xl p-3.5">
+          <span class="text-xl p-2 rounded-xl bg-emerald-500/10 text-emerald-400">📊</span>
+          <div>
+            <div class="text-xs font-bold text-white">Google Sheets & Excel (.csv)</div>
+            <div class="text-[11px] text-slate-400">Tu hoja de cálculo siempre al día y lista para imprimir.</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 bg-slate-900/70 border border-slate-800/80 rounded-2xl p-3.5">
+          <span class="text-xl p-2 rounded-xl bg-emerald-500/10 text-emerald-400">🇻🇪</span>
+          <div>
+            <div class="text-xs font-bold text-white">Tasa del Día + Margen Diario</div>
+            <div class="text-[11px] text-slate-400">Conversión automática USD ⇄ Bs y cálculo de disponible real.</div>
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
 
-  <div class="text-center mt-6 text-[11px] text-slate-500 flex items-center justify-center gap-4">
-    <%= link_to "Qué es FinanzasAI", landing_path, class: "hover:text-slate-300 underline" %>
-    <%= link_to "Planes", pricing_path, class: "hover:text-slate-300 underline" %>
-    <%= link_to "Privacidad", privacy_path, class: "hover:text-slate-300 underline" %>
-    <%= link_to "Términos", terms_path, class: "hover:text-slate-300 underline" %>
+    <!-- Panel derecho: Formulario compacto (Móvil y PC) -->
+    <div class="lg:col-span-6 w-full max-w-md mx-auto">
+      <!-- Header móvil (oculto en lg:) -->
+      <div class="text-center mb-6 lg:hidden">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-400 shadow-[0_0_25px_rgba(16,185,129,0.4)] text-2xl mb-3">
+          ⚡
+        </div>
+        <h1 class="text-2xl font-black tracking-tight text-white">FinanzasAI</h1>
+        <p class="text-xs text-slate-400 mt-1">Control financiero inteligente para personas y emprendedores</p>
+      </div>
+
+      <div class="bg-slate-900/90 border border-slate-800/90 rounded-3xl p-6 sm:p-7 shadow-2xl backdrop-blur-xl">
+        <div class="hidden lg:block mb-5">
+          <h1 class="text-xl font-black text-white tracking-tight">Bienvenido de nuevo</h1>
+          <p class="text-xs text-slate-400 mt-0.5">Inicia sesión para entrar a tu espacio financiero</p>
+        </div>
+
+        <!-- Botón Google OAuth2 -->
+        <%= button_to user_google_oauth2_omniauth_authorize_path, method: :post, data: { turbo: false }, class: "w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-100 text-slate-900 font-bold py-3 px-4 rounded-2xl transition shadow-lg active:scale-95 cursor-pointer text-sm" do %>
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24">
+            <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.5 1 3.7 3.6 1.9 7.3l3.7 2.9C6.5 7.3 9 5 12 5z"/>
+            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.3H12v4.6h6.5c-.3 1.5-1.1 2.8-2.4 3.7l3.7 2.9c2.2-2 3.7-5 3.7-8.9z"/>
+            <path fill="#FBBC05" d="M5.6 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.9 7.3C.7 9.7 0 12.3 0 15.1s.7 5.4 1.9 7.8l3.7-2.9z"/>
+            <path fill="#34A853" d="M12 23.5c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3 0-5.5-2.3-6.4-5.2L1.9 16.5C3.7 20.2 7.5 23.5 12 23.5z"/>
+          </svg>
+          <span>Continuar con Google</span>
+        <% end %>
+
+        <div class="relative my-5">
+          <div class="absolute inset-0 flex items-center">
+            <div class="w-full border-t border-slate-800"></div>
+          </div>
+          <div class="relative flex justify-center text-[11px] uppercase tracking-wider">
+            <span class="bg-slate-900 px-3 text-slate-500 font-semibold">o con tu email</span>
+          </div>
+        </div>
+
+        <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "space-y-4" }) do |f| %>
+          <div>
+            <%= f.label :email, "Correo Electrónico", class: "block text-xs font-semibold text-slate-300 mb-1.5" %>
+            <%= f.email_field :email, autofocus: true, autocomplete: "email", required: true, placeholder: "tu@email.com", class: "w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500" %>
+          </div>
+
+          <div>
+            <%= f.label :password, "Contraseña", class: "block text-xs font-semibold text-slate-300 mb-1.5" %>
+            <%= f.password_field :password, autocomplete: "current-password", required: true, placeholder: "••••••••", class: "w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500" %>
+          </div>
+
+          <% if devise_mapping.rememberable? %>
+            <div class="flex items-center justify-between text-xs">
+              <label class="flex items-center gap-2 text-slate-400 cursor-pointer">
+                <%= f.check_box :remember_me, class: "rounded bg-slate-950 border-slate-800 text-emerald-500 focus:ring-emerald-500/20" %>
+                <span>Recordarme</span>
+              </label>
+            </div>
+          <% end %>
+
+          <%= f.submit "Iniciar Sesión", class: "w-full py-3 px-4 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 font-black rounded-2xl shadow-lg shadow-emerald-500/20 transition active:scale-95 cursor-pointer text-sm" %>
+        <% end %>
+
+        <div class="text-center mt-5 text-xs text-slate-400">
+          ¿No tienes cuenta?
+          <%= link_to "Regístrate gratis", new_user_registration_path, class: "text-emerald-400 font-bold hover:underline ml-1" %>
+        </div>
+      </div>
+
+      <div class="text-center mt-5 text-[11px] text-slate-500 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+        <%= link_to "Qué es FinanzasAI", landing_path, class: "hover:text-slate-300 underline" %>
+        <%= link_to "Planes", pricing_path, class: "hover:text-slate-300 underline" %>
+        <%= link_to "Privacidad", privacy_path, class: "hover:text-slate-300 underline" %>
+        <%= link_to "Términos", terms_path, class: "hover:text-slate-300 underline" %>
+      </div>
+    </div>
   </div>
 </div>
