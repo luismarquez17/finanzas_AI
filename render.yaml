@@ -9,7 +9,7 @@ services:
     name: finanzas-ai-web
     runtime: ruby
     plan: free
-    buildCommand: "bundle install && bundle exec rails assets:precompile && bundle exec rails db:migrate"
+    buildCommand: "bundle install && bundle exec rails assets:precompile && bundle exec rails db:migrate && bundle exec rails runner \"ActiveRecord::Base.connection.table_exists?(:solid_queue_jobs) || load(Rails.root.join('db/queue_schema.rb'))\""
     startCommand: "bundle exec puma -C config/puma.rb"
     envVars:
       - key: DATABASE_URL
