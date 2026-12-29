@@ -2,6 +2,7 @@
 
 class ApplicationController < ActionController::Base
   before_action :authenticate_user!
+  before_action :configure_permitted_parameters, if: :devise_controller?
   helper_method :current_workspace, :available_workspaces, :current_tutorial_area, :should_show_tutorial?
 
   def current_workspace
@@ -37,5 +38,12 @@ class ApplicationController < ActionController::Base
     return false unless current_user && current_tutorial_area
 
     !current_user.tutorial_seen?(current_tutorial_area)
+  end
+
+  protected
+
+  def configure_permitted_parameters
+    devise_parameter_sanitizer.permit(:sign_up, keys: [:name])
+    devise_parameter_sanitizer.permit(:account_update, keys: [:name])
   end
 end
