@@ -9,7 +9,9 @@
     <meta name="apple-mobile-web-app-title" content="FinanzasAI">
     <meta name="mobile-web-app-capable" content="yes">
     <link rel="manifest" href="/manifest.json">
-    <link rel="apple-touch-icon" href="/icon.png">
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="shortcut icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -36,9 +38,7 @@
          class="hidden fixed inset-0 z-[100] bg-slate-950/75 backdrop-blur-xl flex flex-col items-center justify-center p-6 transition-opacity duration-300 opacity-0 pointer-events-none no-print">
       <div class="relative flex flex-col items-center">
         <div class="absolute -inset-6 bg-emerald-500/20 rounded-full blur-2xl animate-pulse"></div>
-        <div class="relative w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-3xl text-slate-950 font-black shadow-[0_0_30px_rgba(16,185,129,0.5)] animate-pulse">
-          ⚡
-        </div>
+        <img src="/icon.png" alt="FinanzasAI" class="relative w-16 h-16 rounded-2xl object-cover shadow-[0_0_30px_rgba(16,185,129,0.5)] animate-pulse">
       </div>
       <div class="mt-5 text-sm font-black tracking-tight text-white">FinanzasAI</div>
       <div data-app-loader-target="label" class="mt-1 text-xs text-emerald-400 font-medium">Cargando FinanzasAI...</div>
@@ -55,9 +55,7 @@
           <!-- Logo & Brand -->
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-xl shadow-lg shadow-emerald-500/20 text-slate-950 font-black">
-                ⚡
-              </div>
+              <img src="/icon.png" alt="FinanzasAI" class="w-10 h-10 rounded-2xl object-cover shadow-lg shadow-emerald-500/20 border border-emerald-500/20 shrink-0">
               <div>
                 <span class="text-base font-black tracking-tight block">FinanzasAI</span>
                 <span class="text-[10px] text-theme-secondary font-mono tracking-wider uppercase">Copiloto Inteligente</span>
