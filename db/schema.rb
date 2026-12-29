@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_29_050000) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_29_052039) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -36,6 +36,26 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_29_050000) do
     t.datetime "updated_at", null: false
     t.index ["workspace_id", "from_currency", "to_currency"], name: "idx_exchange_rates_workspace_currencies", unique: true
     t.index ["workspace_id"], name: "index_exchange_rates_on_workspace_id"
+  end
+
+  create_table "financial_commitments", force: :cascade do |t|
+    t.bigint "workspace_id", null: false
+    t.bigint "category_id"
+    t.string "title", null: false
+    t.string "creditor"
+    t.decimal "total_amount", precision: 12, scale: 2, null: false
+    t.decimal "paid_amount", precision: 12, scale: 2, default: "0.0", null: false
+    t.string "currency", default: "USD", null: false
+    t.date "due_date"
+    t.integer "priority", default: 0, null: false
+    t.decimal "interest_rate", precision: 6, scale: 2, default: "0.0", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["category_id"], name: "index_financial_commitments_on_category_id"
+    t.index ["due_date"], name: "index_financial_commitments_on_due_date"
+    t.index ["workspace_id", "status"], name: "index_financial_commitments_on_workspace_id_and_status"
+    t.index ["workspace_id"], name: "index_financial_commitments_on_workspace_id"
   end
 
   create_table "payment_reports", force: :cascade do |t|
@@ -157,6 +177,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_29_050000) do
 
   add_foreign_key "categories", "workspaces"
   add_foreign_key "exchange_rates", "workspaces"
+  add_foreign_key "financial_commitments", "categories"
+  add_foreign_key "financial_commitments", "workspaces"
   add_foreign_key "payment_reports", "users"
   add_foreign_key "recurring_expenses", "categories"
   add_foreign_key "recurring_expenses", "workspaces"

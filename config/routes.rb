@@ -62,6 +62,9 @@ Rails.application.routes.draw do
   resources :categories
   resources :transactions
   resources :salary_installments, only: %i[create destroy]
+  resources :commitments, only: %i[index create destroy] do
+    post :pay, on: :member
+  end
   resources :recurring_expenses, only: %i[index create destroy] do
     post :apply, on: :member
   end

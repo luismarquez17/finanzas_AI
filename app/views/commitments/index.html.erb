@@ -1,0 +1,217 @@
+<div class="py-4 space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-theme">
+    <div>
+      <div class="text-[11px] font-mono uppercase font-bold text-theme-accent">Planificador Inteligente</div>
+      <h1 class="text-xl sm:text-2xl font-black text-theme-primary tracking-tight mt-0.5">
+        Compromisos de Pago • <%= @workspace.name %>
+      </h1>
+      <p class="text-xs text-theme-secondary mt-0.5">
+        Calcula qué puedes cubrir hoy, qué conviene pagar primero y qué esperar hasta tu próximo cobro.
+      </p>
+    </div>
+    <%= link_to "← Volver al Dashboard", root_path, class: "text-xs font-semibold text-theme-accent hover:underline shrink-0" %>
+  </div>
+
+  <!-- Alerta Empática / Diagnóstico Matemático -->
+  <% banner = @plan[:alert_banner] %>
+  <% banner_styles = case banner[:tone]
+     when :good, :clear then "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
+     when :wait         then "border-indigo-500/30 bg-indigo-500/10 text-indigo-200"
+     else                    "border-amber-500/40 bg-amber-500/10 text-amber-200"
+     end %>
+  <div class="rounded-3xl border p-5 <%= banner_styles %> shadow-sm">
+    <h2 class="text-sm font-black tracking-tight"><%= banner[:title] %></h2>
+    <p class="text-xs opacity-90 mt-1 leading-relaxed"><%= banner[:message] %></p>
+  </div>
+
+  <!-- 3 Cards de Flujo Real vs Compromisos -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="bg-theme-card border border-theme rounded-2xl p-4">
+      <div class="text-[11px] text-theme-secondary mb-1">Total Compromisos Pendientes</div>
+      <div class="text-xl font-black font-mono text-rose-400">
+        <%= format_dual_currency(@plan[:total_commitments], @workspace.base_currency, @workspace) %>
+      </div>
+      <div class="text-[10px] text-theme-secondary mt-1">
+        Cobertura hoy: <strong class="text-theme-primary"><%= @plan[:coverage_today_pct] %>%</strong>
+      </div>
+    </div>
+
+    <div class="bg-theme-card border border-theme rounded-2xl p-4">
+      <div class="text-[11px] text-theme-secondary mb-1">Tu Disponible en Mano HOY</div>
+      <div class="text-xl font-black font-mono text-emerald-400">
+        <%= format_dual_currency(@plan[:cash_now], @workspace.base_currency, @workspace) %>
+      </div>
+      <div class="text-[10px] text-theme-secondary mt-1">Dinero real que ya cayó</div>
+    </div>
+
+    <div class="bg-theme-card border border-theme rounded-2xl p-4">
+      <div class="text-[11px] text-theme-secondary mb-1">Por Caer Este Mes</div>
+      <div class="text-xl font-black font-mono text-indigo-400">
+        <%= format_dual_currency(@plan[:pending_salary], @workspace.base_currency, @workspace) %>
+      </div>
+      <div class="text-[10px] text-theme-secondary mt-1">
+        <% if @plan[:next_installment] %>
+          Próx: $<%= @plan[:next_installment].amount.to_i %> el día <%= @plan[:next_installment].pay_day %>
+        <% else %>
+          Flujo proyectado total: $<%= @plan[:projected_cash] %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plan Ordenado Matemáticamente + Formulario -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Lista Priorizada (7 cols) -->
+    <div class="lg:col-span-7 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-theme-secondary px-1">
+          Orden Óptimo de Pago (<%= @plan[:ranked_plan].size %>)
+        </h2>
+      </div>
+
+      <% if @plan[:ranked_plan].any? %>
+        <% @plan[:ranked_plan].each do |item| %>
+          <% c = item[:commitment] %>
+          <% rec = item[:recommendation] %>
+          <div class="bg-theme-card border border-theme rounded-2xl p-4 space-y-3 hover:border-slate-700 transition">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-theme-sub border border-theme flex items-center justify-center font-black font-mono text-xs text-theme-accent shrink-0">
+                  #<%= item[:rank] %>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-sm font-bold text-theme-primary"><%= c.title %></span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border <%= rec[:badge_class] %>">
+                      <%= rec[:badge] %>
+                    </span>
+                  </div>
+                  <div class="text-[11px] text-theme-secondary mt-0.5 flex items-center gap-2 flex-wrap">
+                    <% if c.creditor.present? %>
+                      <span>A: <strong><%= c.creditor %></strong></span>
+                      <span>•</span>
+                    <% end %>
+                    <% if c.due_date.present? %>
+                      <span>Vence: <strong><%= l(c.due_date, format: "%d/%m/%Y") %></strong></span>
+                      <span>•</span>
+                    <% end %>
+                    <span class="text-emerald-400/90"><%= item[:math_reason] %></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="text-right shrink-0">
+                <div class="text-sm font-black font-mono text-theme-primary">
+                  <%= format_dual_currency(c.remaining_amount, c.currency, @workspace) %>
+                </div>
+                <% if c.paid_amount.to_f.positive? %>
+                  <div class="text-[10px] text-theme-secondary font-mono">
+                    Abonado: <%= c.progress_percentage %>%
+                  </div>
+                <% end %>
+              </div>
+            </div>
+
+            <!-- Barra de progreso del compromiso -->
+            <div class="w-full bg-theme-sub rounded-full h-1.5 overflow-hidden">
+              <div class="h-full bg-emerald-500 rounded-full transition-all" style="width: <%= c.progress_percentage %>%;"></div>
+            </div>
+
+            <!-- Estrategia sugerida + Botón Pagar/Abonar -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+              <p class="text-[11px] text-theme-secondary leading-snug"><%= rec[:message] %></p>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <%= form_with url: pay_commitment_path(c), method: :post, class: "flex items-center gap-1.5" do |f| %>
+                  <%= f.number_field :payment_amount, value: c.remaining_amount, step: "0.01", min: "0.01", max: c.remaining_amount, class: "w-24 bg-theme-sub border border-theme rounded-xl px-2.5 py-1.5 text-xs font-mono font-bold text-theme-primary" %>
+                  <%= f.submit "Abonar", class: "px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs cursor-pointer transition" %>
+                <% end %>
+
+                <%= button_to commitment_path(c), method: :delete, data: { turbo_confirm: "¿Eliminar este compromiso?" }, class: "p-1.5 text-theme-secondary hover:text-rose-400 rounded-lg hover:bg-theme-sub transition cursor-pointer", title: "Eliminar" do %>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      <% else %>
+        <div class="text-center py-10 px-4 rounded-3xl bg-theme-card border border-theme">
+          <div class="text-3xl mb-2">🌿</div>
+          <p class="text-xs font-semibold text-theme-primary">No tienes compromisos pendientes</p>
+          <p class="text-[11px] text-theme-secondary mt-1">Si tienes algún pago futuro o deuda, anótalo a la derecha para calcular cuándo conviene pagarlo.</p>
+        </div>
+      <% end %>
+
+      <% if @paid_commitments.any? %>
+        <div class="pt-4 space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-theme-secondary px-1">✓ Liquidados recientemente</h3>
+          <% @paid_commitments.each do |pc| %>
+            <div class="bg-theme-card/50 border border-theme rounded-xl px-4 py-2.5 flex items-center justify-between text-xs opacity-75">
+              <span class="line-through text-theme-secondary"><%= pc.title %></span>
+              <span class="font-mono text-emerald-400 font-bold">✓ <%= pc.total_amount %> <%= pc.currency %></span>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Formulario para anotar nuevo compromiso (5 cols) -->
+    <div class="lg:col-span-5">
+      <div class="bg-theme-card border border-theme rounded-3xl p-5 shadow-sm space-y-4">
+        <div>
+          <h3 class="text-sm font-black text-theme-primary">+ Anotar Compromiso de Pago</h3>
+          <p class="text-[11px] text-theme-secondary mt-0.5">El sistema lo ordenará matemáticamente según tu flujo real.</p>
+        </div>
+
+        <%= form_with model: @commitment, url: commitments_path, class: "space-y-3.5" do |f| %>
+          <% if @commitment.errors.any? %>
+            <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+              <%= @commitment.errors.full_messages.join(", ") %>
+            </div>
+          <% end %>
+
+          <div>
+            <%= f.label :title, "Concepto", class: "block text-xs font-semibold text-theme-secondary mb-1" %>
+            <%= f.text_field :title, required: true, placeholder: "Ej. Tarjeta, Préstamo, Mecánico", class: "w-full bg-theme-sub border border-theme rounded-xl px-3.5 py-2.5 text-xs text-theme-primary focus:outline-none focus:border-emerald-500" %>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <%= f.label :creditor, "A quién (opcional)", class: "block text-xs font-semibold text-theme-secondary mb-1" %>
+              <%= f.text_field :creditor, placeholder: "Ej. Banco / Carlos", class: "w-full bg-theme-sub border border-theme rounded-xl px-3.5 py-2.5 text-xs text-theme-primary" %>
+            </div>
+            <div>
+              <%= f.label :due_date, "Fecha límite (opcional)", class: "block text-xs font-semibold text-theme-secondary mb-1" %>
+              <%= f.date_field :due_date, class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2.5 text-xs text-theme-primary" %>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <%= f.label :currency, "Moneda", class: "block text-xs font-semibold text-theme-secondary mb-1" %>
+              <%= f.select :currency, [["USD ($)", "USD"], ["VES (Bs)", "VES"], ["EUR (€)", "EUR"]], {}, class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2.5 text-xs font-bold text-emerald-400" %>
+            </div>
+            <div>
+              <%= f.label :total_amount, "Monto Total", class: "block text-xs font-semibold text-theme-secondary mb-1" %>
+              <%= f.number_field :total_amount, step: "0.01", min: "0.01", required: true, placeholder: "120.00", class: "w-full bg-theme-sub border border-theme rounded-xl px-3.5 py-2.5 text-xs font-mono font-bold text-theme-primary" %>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <%= f.label :priority, "Prioridad", class: "block text-xs font-semibold text-theme-secondary mb-1" %>
+              <%= f.select :priority, [["Normal", "normal"], ["Alta", "high"], ["Urgente", "urgent"]], {}, class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2.5 text-xs text-theme-primary" %>
+            </div>
+            <div>
+              <%= f.label :interest_rate, "Interés % mensual (opc.)", class: "block text-xs font-semibold text-theme-secondary mb-1" %>
+              <%= f.number_field :interest_rate, step: "0.1", min: "0", value: 0.0, class: "w-full bg-theme-sub border border-theme rounded-xl px-3.5 py-2.5 text-xs font-mono text-theme-primary" %>
+            </div>
+          </div>
+
+          <%= f.submit "Agregar al Plan Inteligente", class: "w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs shadow-md transition cursor-pointer mt-2" %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

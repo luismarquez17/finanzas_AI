@@ -7,6 +7,7 @@ class Workspace < ApplicationRecord
   has_many :exchange_rates, dependent: :destroy
   has_many :recurring_expenses, dependent: :destroy
   has_many :salary_installments, dependent: :destroy
+  has_many :financial_commitments, dependent: :destroy
 
   validates :name, presence: true
   validates :base_currency, presence: true

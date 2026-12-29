@@ -31,6 +31,11 @@
         <span class="hidden sm:inline">Gastos Fijos</span>
       <% end %>
 
+      <%= link_to commitments_path, class: "px-3.5 py-2 rounded-xl bg-theme-sub border border-theme hover:border-emerald-500/40 text-theme-secondary hover:text-theme-primary text-xs font-semibold flex items-center gap-1.5 transition", title: "Planificador inteligente de compromisos" do %>
+        <span>🤝</span>
+        <span>Compromisos</span>
+      <% end %>
+
       <%= link_to reports_path, class: "px-3.5 py-2 rounded-xl bg-theme-sub border border-theme text-theme-secondary hover:text-white text-xs font-semibold flex items-center gap-1.5 transition", title: "Imprimir o exportar a Google Sheets" do %>
         <span>🖨️</span>
         <span class="hidden sm:inline">Hojas / Imprimir</span>
