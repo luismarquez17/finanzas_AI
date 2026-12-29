@@ -33,6 +33,9 @@
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
+        <% if current_user.super_admin? %>
+          <%= link_to "👑 Panel Super Admin", admin_root_path, class: "px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-black transition" %>
+        <% end %>
         <% if current_user.free? %>
           <%= link_to "⭐ Mejorar Plan", pricing_path, class: "px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-bold transition" %>
         <% end %>

@@ -1,0 +1,183 @@
+<%= turbo_stream_from "admin_payment_notifications" %>
+
+<div class="space-y-6 py-2">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-theme">
+    <div>
+      <div class="text-[11px] font-mono uppercase font-bold text-amber-400 flex items-center gap-2">
+        <span>👑 Panel Super Admin</span>
+        <span>•</span>
+        <span>Tiempo Real Activo</span>
+      </div>
+      <h1 class="text-xl sm:text-2xl font-black text-theme-primary tracking-tight mt-0.5">
+        Control de Clientes, Pagos y Rendimiento
+      </h1>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <span class="text-xs text-theme-secondary">Pagos pendientes:</span>
+      <%= render "admin/payment_reports/pending_badge", count: @pending_reports.count %>
+    </div>
+  </div>
+
+  <!-- 4 KPI Cards de Rendimiento de la App -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="bg-theme-card border border-theme rounded-2xl p-4">
+      <div class="text-[11px] text-theme-secondary mb-1">Total Clientes</div>
+      <div class="text-2xl font-black font-mono text-theme-primary"><%= @total_users %></div>
+      <div class="text-[10px] text-theme-secondary mt-1">
+        Free: <%= @free_users %> • Lifetime: <strong class="text-emerald-400"><%= @lifetime_users %></strong> • Pro: <strong class="text-amber-400"><%= @pro_users %></strong>
+      </div>
+    </div>
+
+    <div class="bg-theme-card border border-emerald-500/30 rounded-2xl p-4">
+      <div class="text-[11px] text-theme-secondary mb-1">Ingresos Estimados</div>
+      <div class="text-2xl font-black font-mono text-emerald-400">$<%= number_to_currency(@estimated_revenue, unit: "", precision: 2) %></div>
+      <div class="text-[10px] text-theme-secondary mt-1">Según planes Lifetime & Pro activos</div>
+    </div>
+
+    <div class="bg-theme-card border border-theme rounded-2xl p-4">
+      <div class="text-[11px] text-theme-secondary mb-1">Actividad de Datos</div>
+      <div class="text-2xl font-black font-mono text-theme-primary"><%= @total_transactions %></div>
+      <div class="text-[10px] text-theme-secondary mt-1">Movimientos en <%= @total_workspaces %> espacios</div>
+    </div>
+
+    <div class="bg-theme-card border border-theme rounded-2xl p-4">
+      <div class="text-[11px] text-theme-secondary mb-1">Consultas IA Usadas</div>
+      <div class="text-2xl font-black font-mono text-theme-accent"><%= @total_ai_credits %></div>
+      <div class="text-[10px] text-theme-secondary mt-1">Total histórico de chats Gemini</div>
+    </div>
+  </div>
+
+  <!-- Notificaciones en Vivo & Comprobantes Pendientes -->
+  <div class="bg-theme-card border border-theme rounded-3xl p-5 space-y-4">
+    <div class="flex items-center justify-between">
+      <h2 class="text-sm font-black text-theme-primary flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        Comprobantes de Pago (Notificaciones en Vivo)
+      </h2>
+    </div>
+
+    <div id="admin_payment_reports_list" class="space-y-3">
+      <% if @pending_reports.any? %>
+        <% @pending_reports.each do |report| %>
+          <%= render "admin/payment_reports/payment_report", report: report %>
+        <% end %>
+      <% else %>
+        <div class="text-center py-6 text-xs text-theme-secondary bg-theme-sub/40 rounded-2xl border border-theme">
+          No hay pagos pendientes por aprobar en este momento. Cuando un cliente envíe un comprobante aparecerá aquí al instante.
+        </div>
+      <% end %>
+    </div>
+
+    <% if @recent_reports.any? %>
+      <div class="pt-4 border-t border-theme space-y-2.5">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-theme-secondary">Historial reciente procesado</h3>
+        <% @recent_reports.each do |report| %>
+          <%= render "admin/payment_reports/payment_report", report: report %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Configuración de Pago Móvil, Binance y WhatsApp -->
+  <div class="bg-theme-card border border-theme rounded-3xl p-5 space-y-4">
+    <div>
+      <h2 class="text-sm font-black text-theme-primary">Mis Datos de Cobro (Pago Móvil, Binance y WhatsApp)</h2>
+      <p class="text-xs text-theme-secondary mt-0.5">Lo que guardes aquí se muestra automáticamente a todos tus clientes en /pricing.</p>
+    </div>
+
+    <%= form_with model: @setting, url: admin_payment_setting_path, method: :patch, class: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" do |f| %>
+      <div>
+        <%= f.label :pagomovil_bank, "Banco Pago Móvil", class: "block text-[11px] font-semibold text-theme-secondary mb-1" %>
+        <%= f.text_field :pagomovil_bank, class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2 text-xs text-theme-primary" %>
+      </div>
+
+      <div>
+        <%= f.label :pagomovil_id, "Cédula / RIF", class: "block text-[11px] font-semibold text-theme-secondary mb-1" %>
+        <%= f.text_field :pagomovil_id, class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2 text-xs font-mono text-theme-primary" %>
+      </div>
+
+      <div>
+        <%= f.label :pagomovil_phone, "Teléfono Pago Móvil", class: "block text-[11px] font-semibold text-theme-secondary mb-1" %>
+        <%= f.text_field :pagomovil_phone, class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2 text-xs font-mono text-theme-primary" %>
+      </div>
+
+      <div>
+        <%= f.label :whatsapp_number, "WhatsApp (con código país)", class: "block text-[11px] font-semibold text-theme-secondary mb-1" %>
+        <%= f.text_field :whatsapp_number, class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2 text-xs font-mono text-theme-primary" %>
+      </div>
+
+      <div>
+        <%= f.label :binance_pay_id, "Binance Pay ID", class: "block text-[11px] font-semibold text-theme-secondary mb-1" %>
+        <%= f.text_field :binance_pay_id, class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2 text-xs font-mono text-theme-primary" %>
+      </div>
+
+      <div>
+        <%= f.label :binance_email, "Correo Binance (opcional)", class: "block text-[11px] font-semibold text-theme-secondary mb-1" %>
+        <%= f.text_field :binance_email, class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2 text-xs text-theme-primary" %>
+      </div>
+
+      <div>
+        <%= f.label :lifetime_price_usd, "Precio Lifetime ($)", class: "block text-[11px] font-semibold text-theme-secondary mb-1" %>
+        <%= f.number_field :lifetime_price_usd, step: "0.01", class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2 text-xs font-mono text-theme-primary" %>
+      </div>
+
+      <div class="flex items-end">
+        <%= f.submit "💾 Guardar Datos de Cobro", class: "w-full py-2 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs cursor-pointer transition" %>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Lista y Control de Clientes -->
+  <div class="bg-theme-card border border-theme rounded-3xl overflow-hidden">
+    <div class="px-5 py-4 border-b border-theme flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <h2 class="text-sm font-black text-theme-primary">Clientes Registrados (<%= @total_users %>)</h2>
+
+      <%= form_with url: admin_root_path, method: :get, class: "flex gap-2" do |f| %>
+        <%= f.text_field :q, value: params[:q], placeholder: "Buscar por nombre o email...", class: "bg-theme-sub border border-theme rounded-xl px-3 py-1.5 text-xs text-theme-primary focus:outline-none" %>
+        <%= f.submit "Buscar", class: "px-3 py-1.5 rounded-xl bg-theme-accent text-slate-950 font-bold text-xs cursor-pointer" %>
+      <% end %>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-theme-sub text-theme-secondary font-mono text-[10px] uppercase">
+          <tr>
+            <th class="px-4 py-3">Cliente</th>
+            <th class="px-4 py-3">Plan Actual</th>
+            <th class="px-4 py-3">Espacios</th>
+            <th class="px-4 py-3">Créditos IA</th>
+            <th class="px-4 py-3">Registro</th>
+            <th class="px-4 py-3 text-right">Cambiar Plan (1 Clic)</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-theme">
+          <% @users.each do |u| %>
+            <tr class="hover:bg-theme-sub/40 transition">
+              <td class="px-4 py-3">
+                <div class="font-bold text-theme-primary"><%= u.name.presence || "Sin nombre" %></div>
+                <div class="text-[11px] font-mono text-theme-secondary"><%= u.email %></div>
+              </td>
+              <td class="px-4 py-3">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase <%= u.lifetime? ? 'bg-emerald-500/20 text-emerald-400' : (u.pro? ? 'bg-amber-500/20 text-amber-400' : 'bg-theme-sub text-theme-secondary') %>">
+                  <%= u.plan_tier %>
+                </span>
+              </td>
+              <td class="px-4 py-3 font-mono"><%= u.workspaces.count %></td>
+              <td class="px-4 py-3 font-mono"><%= u.ai_credits_used %></td>
+              <td class="px-4 py-3 font-mono text-[11px] text-theme-secondary"><%= u.created_at.strftime("%d/%m/%Y") %></td>
+              <td class="px-4 py-3 text-right">
+                <div class="inline-flex gap-1">
+                  <%= button_to "Free", update_plan_admin_user_path(u, plan_tier: "free"), method: :patch, class: "px-2 py-1 rounded-lg text-[10px] font-bold bg-theme-sub hover:opacity-80 cursor-pointer" %>
+                  <%= button_to "Lifetime", update_plan_admin_user_path(u, plan_tier: "lifetime"), method: :patch, class: "px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 cursor-pointer" %>
+                  <%= button_to "Pro", update_plan_admin_user_path(u, plan_tier: "pro"), method: :patch, class: "px-2 py-1 rounded-lg text-[10px] font-bold bg-amber-500/20 text-amber-400 hover:bg-amber-500/30 cursor-pointer" %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

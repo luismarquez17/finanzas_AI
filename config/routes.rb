@@ -18,6 +18,22 @@ Rails.application.routes.draw do
   get "privacy", to: "pages#privacy", as: :privacy
   get "terms",   to: "pages#terms",   as: :terms
   get "pricing", to: "pricing#index", as: :pricing
+  resources :payment_reports, only: [:create]
+
+  # Super Admin Panel
+  namespace :admin do
+    root to: "dashboard#index"
+    resources :payment_reports, only: [] do
+      member do
+        patch :approve
+        patch :reject
+      end
+    end
+    resource :payment_setting, only: [:update]
+    resources :users, only: [] do
+      patch :update_plan, on: :member
+    end
+  end
 
   # Payment Webhooks (Stripe / LemonSqueezy / Hotmart / n8n)
   namespace :webhooks do

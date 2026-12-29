@@ -10,6 +10,7 @@ class User < ApplicationRecord
   has_many :workspaces, dependent: :destroy
   has_many :categories, through: :workspaces
   has_many :transactions, through: :workspaces
+  has_many :payment_reports, dependent: :destroy
 
   after_create :provision_default_workspace
 
@@ -83,6 +84,10 @@ class User < ApplicationRecord
 
   def paid_plan?
     lifetime? || pro?
+  end
+
+  def super_admin?
+    admin? || email.casecmp?(ENV.fetch("ADMIN_EMAIL", "luismarquezocando2006@gmail.com"))
   end
 
   def can_use_ai?

@@ -1,0 +1,41 @@
+<div id="<%= dom_id(report) %>" class="bg-theme-sub/60 border <%= report.pending? ? 'border-amber-500/40' : 'border-theme' %> rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+  <div class="space-y-1 min-w-0">
+    <div class="flex items-center gap-2 flex-wrap">
+      <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase <%= report.lifetime? ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400' %>">
+        <%= report.plan_tier.upcase %>
+      </span>
+      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-theme-card border border-theme text-theme-primary">
+        <%= report.pagomovil? ? "🇻🇪 Pago Móvil" : "🟡 Binance Pay" %>
+      </span>
+      <span class="text-xs font-bold text-theme-primary truncate"><%= report.user.name.presence || "Cliente" %></span>
+      <span class="text-[11px] font-mono text-theme-secondary truncate">(<%= report.user.email %>)</span>
+    </div>
+
+    <div class="text-xs font-mono text-theme-primary flex items-center gap-3 flex-wrap">
+      <span>Monto: <strong class="text-emerald-400"><%= report.amount_paid %> <%= report.currency %></strong></span>
+      <span>•</span>
+      <span>Ref: <strong class="text-amber-300"><%= report.reference_number %></strong></span>
+      <span>•</span>
+      <span class="text-[10px] text-theme-secondary"><%= l(report.created_at, format: "%d/%m %H:%M") %></span>
+    </div>
+
+    <% if report.receipt_image_data.present? %>
+      <div class="pt-1">
+        <a href="<%= report.receipt_image_data %>" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] text-emerald-400 hover:underline font-semibold">
+          <span>🖼️ Ver captura adjunta</span>
+        </a>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="flex items-center gap-2 shrink-0">
+    <% if report.pending? %>
+      <%= button_to "✓ Aprobar y Activar", approve_admin_payment_report_path(report), method: :patch, class: "px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs shadow-md transition cursor-pointer" %>
+      <%= button_to "✕ Rechazar", reject_admin_payment_report_path(report), method: :patch, class: "px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 font-bold text-xs transition cursor-pointer" %>
+    <% else %>
+      <span class="px-3 py-1.5 rounded-xl text-xs font-bold <%= report.approved? ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400' %>">
+        <%= report.approved? ? "✓ Aprobado" : "✕ Rechazado" %>
+      </span>
+    <% end %>
+  </div>
+</div>
