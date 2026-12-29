@@ -51,9 +51,24 @@
           <%= link_to "⭐ Mejorar Plan", pricing_path, class: "px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-bold transition" %>
         <% end %>
         <%= button_to "Ver Tutorial de nuevo", users_reset_onboarding_path, method: :post, id: "reset-tutorials-btn", class: "px-3.5 py-2 rounded-xl bg-theme-sub border border-theme text-theme-secondary hover:text-white text-xs font-semibold transition cursor-pointer" %>
-        <%= button_to "🗑️ Reiniciar datos a cero", users_reset_data_path, method: :post, data: { turbo_confirm: "Te enviaremos un correo de confirmación a #{current_user.email} antes de borrar tus datos. ¿Deseas continuar?" }, class: "px-3.5 py-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 hover:bg-rose-500/25 text-xs font-bold transition cursor-pointer" %>
+        <% if ENV["SMTP_ADDRESS"].present? %>
+          <%= button_to "🗑️ Reiniciar datos a cero", users_reset_data_path, method: :post, data: { turbo_confirm: "Te enviaremos un correo de confirmación a #{current_user.email} antes de borrar tus datos. ¿Deseas continuar?" }, class: "px-3.5 py-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 hover:bg-rose-500/25 text-xs font-bold transition cursor-pointer" %>
+        <% else %>
+          <button type="button" onclick="document.getElementById('reset-data-confirm-box').classList.toggle('hidden')" class="px-3.5 py-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 hover:bg-rose-500/25 text-xs font-bold transition cursor-pointer">
+            🗑️ Reiniciar datos a cero
+          </button>
+        <% end %>
       </div>
     </div>
+
+    <% unless ENV["SMTP_ADDRESS"].present? %>
+      <div id="reset-data-confirm-box" class="hidden mt-4 pt-4 border-t border-rose-500/30">
+        <%= form_with url: users_reset_data_path, method: :post, class: "flex flex-col sm:flex-row items-stretch sm:items-center gap-2" do |f| %>
+          <%= f.text_field :confirm_phrase, placeholder: "Escribe REINICIAR para confirmar (borra movimientos y sueldo)", required: true, autocomplete: "off", class: "flex-1 bg-theme-sub border border-rose-500/40 rounded-xl px-3.5 py-2 text-xs text-theme-primary focus:outline-none focus:border-rose-400" %>
+          <%= f.submit "Confirmar Reinicio", class: "px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold transition cursor-pointer shrink-0" %>
+        <% end %>
+      </div>
+    <% end %>
 
     <!-- Editar nombre de perfil -->
     <%= form_with url: users_update_profile_path, method: :patch, class: "mt-4 pt-4 border-t border-theme flex flex-col sm:flex-row items-stretch sm:items-center gap-2" do |f| %>

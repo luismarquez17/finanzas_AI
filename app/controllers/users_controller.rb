@@ -34,18 +34,23 @@ class UsersController < ApplicationController
   end
 
   def reset_data
-    if Rails.env.production? && ENV["SMTP_ADDRESS"].blank?
-      redirect_to workspaces_path, alert: "El envío de correos aún no está configurado en el servidor (falta SMTP_ADDRESS). Por seguridad, no se reiniciaron tus datos."
+    if ENV["SMTP_ADDRESS"].present?
+      token = current_user.signed_id(purpose: :reset_data, expires_in: 30.minutes)
+      AccountMailer.reset_data_confirmation(current_user, token).deliver_now
+
+      redirect_to workspaces_path, notice: "📧 Te enviamos un correo a #{current_user.email} para confirmar el reinicio de tus datos (válido por 30 minutos)."
       return
     end
 
-    token = current_user.signed_id(purpose: :reset_data, expires_in: 30.minutes)
-    AccountMailer.reset_data_confirmation(current_user, token).deliver_now
-
-    redirect_to workspaces_path, notice: "📧 Te enviamos un correo a #{current_user.email} para confirmar el reinicio de tus datos (válido por 30 minutos)."
+    if params[:confirm_phrase].to_s.strip.upcase == "REINICIAR"
+      perform_data_reset!(current_user)
+      redirect_to root_path, notice: "✅ Datos reiniciados: todos tus movimientos, gastos fijos, cuotas y sueldo están en cero."
+    else
+      redirect_to workspaces_path, alert: "Por seguridad, escribe exactamente REINICIAR para confirmar."
+    end
   rescue StandardError => e
-    Rails.logger.error("Reset data email error: #{e.message}")
-    redirect_to workspaces_path, alert: "No se pudo enviar el correo de confirmación: #{e.message}"
+    Rails.logger.error("Reset data error: #{e.message}")
+    redirect_to workspaces_path, alert: "No se pudo completar el reinicio: #{e.message}"
   end
 
   def confirm_reset_data
@@ -55,6 +60,13 @@ class UsersController < ApplicationController
       return
     end
 
+    perform_data_reset!(user)
+    redirect_to (user_signed_in? ? root_path : new_user_session_path), notice: "✅ Confirmado: todos tus movimientos, gastos fijos, cuotas y sueldo han sido reiniciados a cero."
+  end
+
+  private
+
+  def perform_data_reset!(user)
     ActiveRecord::Base.transaction do
       user.workspaces.find_each do |ws|
         ws.transactions.delete_all
@@ -64,7 +76,5 @@ class UsersController < ApplicationController
       end
       user.update!(ai_credits_used: 0)
     end
-
-    redirect_to (user_signed_in? ? root_path : new_user_session_path), notice: "✅ Confirmado: todos tus movimientos, gastos fijos, cuotas y sueldo han sido reiniciados a cero."
   end
 end
