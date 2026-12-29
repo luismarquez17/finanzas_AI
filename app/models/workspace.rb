@@ -33,7 +33,7 @@ class Workspace < ApplicationRecord
   end
 
   def salary_remaining(month = Date.current)
-    return [total_monthly_budget - total_expense(month), 0].max unless monthly_salary.positive?
+    return [total_income(month) - total_expense(month), 0].max unless monthly_salary.positive?
 
     monthly_salary - total_expense(month)
   end
