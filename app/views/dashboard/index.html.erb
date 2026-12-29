@@ -373,7 +373,7 @@
             <%= f.number_field :amount, step: "0.01", min: "0.01", required: true, placeholder: "Monto $", class: "w-full bg-theme-card border border-theme rounded-xl px-3 py-2 text-xs font-mono text-theme-primary" %>
           </div>
           <div class="sm:col-span-2">
-            <%= f.number_field :pay_day, min: 1, max: 31, required: true, placeholder: "Día", class: "w-full bg-theme-card border border-theme rounded-xl px-3 py-2 text-xs font-mono text-theme-primary" %>
+            <%= f.select :pay_day, (1..31).map { |d| ["Día #{d}", d] }, { prompt: "Día" }, { required: true, class: "w-full bg-theme-card border border-theme rounded-xl px-2.5 py-2 text-xs font-mono text-theme-primary focus:outline-none focus:border-emerald-500 cursor-pointer" } %>
           </div>
           <div class="sm:col-span-2">
             <%= f.submit "+ Agregar", class: "w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs cursor-pointer" %>
