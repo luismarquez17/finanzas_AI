@@ -72,6 +72,54 @@ body {
 .text-theme-accent { color: var(--accent); }
 .bg-theme-accent { background-color: var(--accent); }
 
+/* Auth & Loader Animations */
+@keyframes authCardEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes authCardExit {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+    filter: blur(4px);
+  }
+}
+
+@keyframes loaderSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.auth-card-enter {
+  animation: authCardEnter 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.auth-card-exit {
+  animation: authCardExit 0.2s ease-in forwards;
+}
+
+.loader-sweep {
+  animation: loaderSweep 1.1s ease-in-out infinite;
+}
+
 /* Printing optimizations */
 @media print {
   body {

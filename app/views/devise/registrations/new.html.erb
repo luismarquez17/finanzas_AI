@@ -28,7 +28,7 @@
     </div>
 
     <!-- Panel derecho: Formulario compacto (Móvil y PC) -->
-    <div class="lg:col-span-6 w-full max-w-md mx-auto">
+    <div data-controller="auth-transition" data-auth-transition-target="card" class="lg:col-span-6 w-full max-w-md mx-auto auth-card-enter">
       <div class="text-center mb-6 lg:hidden">
         <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-400 shadow-[0_0_25px_rgba(16,185,129,0.4)] text-2xl mb-3">
           ⚡
@@ -44,7 +44,7 @@
         </div>
 
         <!-- Botón Google OAuth2 -->
-        <%= button_to user_google_oauth2_omniauth_authorize_path, method: :post, data: { turbo: false }, class: "w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-100 text-slate-900 font-bold py-3 px-4 rounded-2xl transition shadow-lg active:scale-95 cursor-pointer text-sm" do %>
+        <%= button_to user_google_oauth2_omniauth_authorize_path, method: :post, data: { turbo: false, action: "click->app-loader#showAuthLoading", app_loader_message_param: "Conectando con Google..." }, class: "w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-100 text-slate-900 font-bold py-3 px-4 rounded-2xl transition shadow-lg active:scale-95 cursor-pointer text-sm" do %>
           <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24">
             <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.5 1 3.7 3.6 1.9 7.3l3.7 2.9C6.5 7.3 9 5 12 5z"/>
             <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.3H12v4.6h6.5c-.3 1.5-1.1 2.8-2.4 3.7l3.7 2.9c2.2-2 3.7-5 3.7-8.9z"/>
@@ -63,7 +63,7 @@
           </div>
         </div>
 
-        <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { class: "space-y-4" }) do |f| %>
+        <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { class: "space-y-4", data: { action: "submit->app-loader#showAuthLoading", app_loader_message_param: "Creando tu espacio..." } }) do |f| %>
           <%= render "devise/shared/error_messages", resource: resource %>
 
           <div>
@@ -86,7 +86,7 @@
 
         <div class="text-center mt-5 text-xs text-slate-400">
           ¿Ya tienes una cuenta?
-          <%= link_to "Inicia sesión", new_user_session_path, class: "text-emerald-400 font-bold hover:underline ml-1" %>
+          <%= link_to "Inicia sesión", new_user_session_path, data: { action: "click->auth-transition#switch" }, class: "text-emerald-400 font-bold hover:underline ml-1" %>
         </div>
       </div>
 
