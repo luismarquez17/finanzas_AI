@@ -1,9 +1,6 @@
 # frozen_string_literal: true
 
 class UsersController < ApplicationController
-  skip_before_action :authenticate_user!, only: [:confirm_reset_data]
-  skip_before_action :ensure_active_subscription_or_trial!, only: [:confirm_reset_data]
-
   ALLOWED_AREAS = %w[dashboard transactions categories reports workspaces].freeze
 
   def update_theme
@@ -34,14 +31,6 @@ class UsersController < ApplicationController
   end
 
   def reset_data
-    if ENV["SMTP_ADDRESS"].present?
-      token = current_user.signed_id(purpose: :reset_data, expires_in: 30.minutes)
-      AccountMailer.reset_data_confirmation(current_user, token).deliver_now
-
-      redirect_to workspaces_path, notice: "📧 Te enviamos un correo a #{current_user.email} para confirmar el reinicio de tus datos (válido por 30 minutos)."
-      return
-    end
-
     if params[:confirm_phrase].to_s.strip.upcase == "REINICIAR"
       perform_data_reset!(current_user)
       redirect_to root_path, notice: "✅ Datos reiniciados: todos tus movimientos, gastos fijos, cuotas y sueldo están en cero."
@@ -51,17 +40,6 @@ class UsersController < ApplicationController
   rescue StandardError => e
     Rails.logger.error("Reset data error: #{e.message}")
     redirect_to workspaces_path, alert: "No se pudo completar el reinicio: #{e.message}"
-  end
-
-  def confirm_reset_data
-    user = User.find_signed(params[:token].to_s, purpose: :reset_data)
-    unless user
-      redirect_to (user_signed_in? ? workspaces_path : root_path), alert: "El enlace de confirmación expiró o no es válido."
-      return
-    end
-
-    perform_data_reset!(user)
-    redirect_to (user_signed_in? ? root_path : new_user_session_path), notice: "✅ Confirmado: todos tus movimientos, gastos fijos, cuotas y sueldo han sido reiniciados a cero."
   end
 
   private

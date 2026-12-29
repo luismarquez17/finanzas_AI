@@ -78,7 +78,6 @@ Rails.application.routes.draw do
   post "users/update_theme", to: "users#update_theme"
   patch "users/update_profile", to: "users#update_profile"
   post "users/reset_data", to: "users#reset_data"
-  get "users/confirm_reset_data", to: "users#confirm_reset_data", as: :users_confirm_reset_data
   post "users/complete_onboarding", to: "users#complete_onboarding"
   post "users/reset_onboarding", to: "users#reset_onboarding"
 end
