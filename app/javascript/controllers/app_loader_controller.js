@@ -4,19 +4,39 @@ export default class extends Controller {
   static targets = ["overlay", "label"]
 
   connect() {
-    this.hideOnTurboLoad = () => this.hide()
-    document.addEventListener("turbo:load", this.hideOnTurboLoad)
+    this.isBooting = false
+    this.onVisit = () => {
+      if (!this.isBooting) this.show("Cargando...")
+    }
+    this.onSubmitStart = () => {
+      if (!this.isBooting) this.show("Procesando...")
+    }
+    this.onLoad = () => {
+      if (!this.isBooting) this.hide()
+    }
 
-    // Mostrar pantalla de carga inicial solo una vez por sesión al abrir la app
+    document.addEventListener("turbo:visit", this.onVisit)
+    document.addEventListener("turbo:submit-start", this.onSubmitStart)
+    document.addEventListener("turbo:load", this.onLoad)
+    document.addEventListener("turbo:submit-end", this.onLoad)
+
+    // Pantalla de bienvenida al abrir la app por primera vez en la pestaña
     if (!sessionStorage.getItem("finanzas_ai_booted")) {
+      this.isBooting = true
       this.show("Cargando FinanzasAI...")
       sessionStorage.setItem("finanzas_ai_booted", "true")
-      setTimeout(() => this.hide(), 650)
+      setTimeout(() => {
+        this.isBooting = false
+        this.hide()
+      }, 650)
     }
   }
 
   disconnect() {
-    document.removeEventListener("turbo:load", this.hideOnTurboLoad)
+    document.removeEventListener("turbo:visit", this.onVisit)
+    document.removeEventListener("turbo:submit-start", this.onSubmitStart)
+    document.removeEventListener("turbo:load", this.onLoad)
+    document.removeEventListener("turbo:submit-end", this.onLoad)
   }
 
   showAuthLoading(event) {
@@ -43,6 +63,6 @@ export default class extends Controller {
       if (this.hasOverlayTarget && this.overlayTarget.classList.contains("opacity-0")) {
         this.overlayTarget.classList.add("hidden")
       }
-    }, 300)
+    }, 260)
   }
 }

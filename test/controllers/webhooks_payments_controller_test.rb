@@ -29,11 +29,11 @@ class WebhooksPaymentsControllerTest < ActionDispatch::IntegrationTest
 
   test "upgrades user plan_tier when valid secret and email are provided" do
     post webhooks_payments_url,
-         params: { email: @user.email, plan_tier: "lifetime" },
+         params: { email: @user.email, plan_tier: "pro" },
          headers: { "X-Webhook-Secret" => "super_secret_test_123" },
          as: :json
 
     assert_response :success
-    assert_equal "lifetime", @user.reload.plan_tier
+    assert_equal "pro", @user.reload.plan_tier
   end
 end

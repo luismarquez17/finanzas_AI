@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 class UsersController < ApplicationController
+  skip_before_action :authenticate_user!, only: [:confirm_reset_data]
+  skip_before_action :ensure_active_subscription_or_trial!, only: [:confirm_reset_data]
+
   ALLOWED_AREAS = %w[dashboard transactions categories reports workspaces].freeze
 
   def update_theme
@@ -31,16 +34,37 @@ class UsersController < ApplicationController
   end
 
   def reset_data
+    if Rails.env.production? && ENV["SMTP_ADDRESS"].blank?
+      redirect_to workspaces_path, alert: "El envío de correos aún no está configurado en el servidor (falta SMTP_ADDRESS). Por seguridad, no se reiniciaron tus datos."
+      return
+    end
+
+    token = current_user.signed_id(purpose: :reset_data, expires_in: 30.minutes)
+    AccountMailer.reset_data_confirmation(current_user, token).deliver_now
+
+    redirect_to workspaces_path, notice: "📧 Te enviamos un correo a #{current_user.email} para confirmar el reinicio de tus datos (válido por 30 minutos)."
+  rescue StandardError => e
+    Rails.logger.error("Reset data email error: #{e.message}")
+    redirect_to workspaces_path, alert: "No se pudo enviar el correo de confirmación: #{e.message}"
+  end
+
+  def confirm_reset_data
+    user = User.find_signed(params[:token].to_s, purpose: :reset_data)
+    unless user
+      redirect_to (user_signed_in? ? workspaces_path : root_path), alert: "El enlace de confirmación expiró o no es válido."
+      return
+    end
+
     ActiveRecord::Base.transaction do
-      current_user.workspaces.find_each do |ws|
+      user.workspaces.find_each do |ws|
         ws.transactions.delete_all
         ws.recurring_expenses.delete_all
         ws.salary_installments.delete_all
         ws.update!(monthly_salary: 0.0)
       end
-      current_user.update!(ai_credits_used: 0)
+      user.update!(ai_credits_used: 0)
     end
 
-    redirect_to root_path, notice: "✅ Datos reiniciados: todos tus movimientos, gastos fijos, cuotas y sueldo están en cero."
+    redirect_to (user_signed_in? ? root_path : new_user_session_path), notice: "✅ Confirmado: todos tus movimientos, gastos fijos, cuotas y sueldo han sido reiniciados a cero."
   end
 end

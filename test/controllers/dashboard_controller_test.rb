@@ -13,8 +13,11 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     )
   end
 
-  test "redirects to sign in if unauthenticated" do
+  test "renders landing if unauthenticated and redirects protected routes to sign in" do
     get root_url
+    assert_response :success
+
+    get transactions_url
     assert_redirected_to new_user_session_path
   end
 

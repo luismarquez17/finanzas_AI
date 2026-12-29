@@ -107,7 +107,7 @@
 
         <div class="text-center mt-5 text-xs text-slate-400">
           ¿No tienes cuenta?
-          <%= link_to "Regístrate gratis", new_user_registration_path, data: { action: "click->auth-transition#switch" }, class: "text-emerald-400 font-bold hover:underline ml-1" %>
+          <%= link_to "Regístrate gratis", new_user_registration_path, data: { turbo: false, action: "click->auth-transition#switch" }, class: "text-emerald-400 font-bold hover:underline ml-1" %>
         </div>
       </div>
 
