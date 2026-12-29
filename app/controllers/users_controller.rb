@@ -61,6 +61,7 @@ class UsersController < ApplicationController
         ws.recurring_expenses.delete_all
         ws.salary_installments.delete_all
         ws.financial_commitments.delete_all
+        ws.categories.update_all(monthly_budget: 0.0)
         ws.update!(monthly_salary: 0.0)
       end
       user.update!(ai_credits_used: 0)
