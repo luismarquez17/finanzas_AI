@@ -45,13 +45,15 @@ class NotificationFeedService
       next if rec.applied_this_period?
 
       if rec.weekly?
-        if rec.day_of_week == today.wday
+        missed = rec.missed_periods_count
+        if missed > 0
+          who = rec.creditor.present? ? " (#{rec.creditor})" : ""
           alerts << {
             id: "recurring-weekly-#{rec.id}-#{today.strftime('%Y%W')}",
             icon: "🗓️",
-            tone: "amber",
-            title: "Pago semanal hoy: #{rec.description}",
-            body: "Toca hoy (#{rec.day_of_week_label}, #{rec.amount} #{rec.currency}). Regístralo en 1 clic.",
+            tone: missed > 1 ? "rose" : "amber",
+            title: "Deuda semanal#{who}: #{rec.description}",
+            body: "Debes #{missed} semana(s) = #{rec.accumulated_debt} #{rec.currency}. Regístralo en Gastos Fijos.",
             url: "/recurring_expenses?frequency=weekly"
           }
         end

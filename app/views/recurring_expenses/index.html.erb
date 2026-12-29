@@ -4,8 +4,28 @@
       <h1 class="text-xl font-black text-theme-primary tracking-tight">Gastos Fijos en 1 Clic</h1>
       <p class="text-xs text-theme-secondary mt-0.5">Guarda tus pagos mensuales o semanales (alquiler, internet, suscripciones) y regístralos con un toque.</p>
     </div>
-    <%= link_to "← Volver al Dashboard", root_path, class: "text-xs font-semibold text-theme-accent hover:underline" %>
+    <%= link_to "← Volver al Dashboard", root_path, class: "text-xs font-semibold text-theme-accent hover:underline shrink-0" %>
   </div>
+
+  <% if @total_accumulated_debt.positive? %>
+    <div class="rounded-3xl border border-amber-500/40 bg-amber-500/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <div class="text-xs font-black text-amber-300">⏳ Deuda acumulada de períodos pasados sin registrar</div>
+        <div class="text-[11px] text-amber-200/90 mt-0.5">
+          Total acumulado pendiente: <strong class="font-mono"><%= format_dual_currency(@total_accumulated_debt, @workspace.base_currency, @workspace) %></strong>
+        </div>
+        <% if @creditor_debts.any? %>
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <% @creditor_debts.each do |person, total| %>
+              <span class="px-2.5 py-1 rounded-xl bg-slate-950/50 border border-amber-500/30 text-[11px] text-amber-200">
+                👤 <strong><%= person %></strong>: <span class="font-mono font-bold"><%= format_dual_currency(total, @workspace.base_currency, @workspace) %></span>
+              </span>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
 
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
     <!-- Lista de gastos fijos -->
@@ -35,11 +55,22 @@
                 </div>
                 <div class="text-[11px] text-theme-secondary flex items-center gap-2 flex-wrap">
                   <span><%= item.schedule_label %></span>
+                  <% if item.creditor.present? %>
+                    <span>•</span>
+                    <span>A: <strong><%= item.creditor %></strong></span>
+                  <% end %>
                   <span>•</span>
                   <span class="font-mono font-bold <%= item.expense? ? 'text-rose-400' : 'text-emerald-400' %>">
                     <%= format_dual_currency(item.amount, item.currency, @workspace) %>
                   </span>
                 </div>
+                <% missed = item.missed_periods_count %>
+                <% if missed > 0 %>
+                  <div class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-[10px] font-bold text-amber-300">
+                    <span>⚠️ Debes <%= missed %> <%= item.weekly? ? "semana(s)" : "mes(es)" %>:</span>
+                    <span class="font-mono"><%= format_dual_currency(item.accumulated_debt, item.currency, @workspace) %></span>
+                  </div>
+                <% end %>
               </div>
             </div>
 
@@ -97,6 +128,11 @@
           <div>
             <%= f.label :description, "Nombre del Pago", class: "block text-xs font-medium text-theme-secondary mb-1" %>
             <%= f.text_field :description, required: true, placeholder: "Ej. Internet Fibra, Alquiler, Netflix", class: "w-full bg-theme-sub border border-theme rounded-xl px-3.5 py-2.5 text-xs text-theme-primary focus:outline-none focus:border-emerald-500" %>
+          </div>
+
+          <div>
+            <%= f.label :creditor, "Persona / Acreedor (opcional)", class: "block text-xs font-medium text-theme-secondary mb-1" %>
+            <%= f.text_field :creditor, placeholder: "Ej. Carlos, Arrendador, Servicio", class: "w-full bg-theme-sub border border-theme rounded-xl px-3.5 py-2.5 text-xs text-theme-primary focus:outline-none focus:border-emerald-500" %>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">

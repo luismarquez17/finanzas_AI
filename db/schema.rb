@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_29_173000) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_29_174000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -99,6 +99,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_29_173000) do
     t.integer "day_of_month", default: 1, null: false
     t.integer "frequency", default: 0, null: false
     t.integer "day_of_week", default: 1, null: false
+    t.string "creditor"
     t.datetime "last_applied_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false

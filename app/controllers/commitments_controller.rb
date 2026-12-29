@@ -8,6 +8,10 @@ class CommitmentsController < ApplicationController
     @commitment = @workspace.financial_commitments.build(currency: @workspace.base_currency)
     @paid_commitments = @workspace.financial_commitments.paid.order(updated_at: :desc).limit(10)
     @categories = @workspace.categories.order(:name)
+    @creditor_totals = @workspace.financial_commitments.active
+                                 .where.not(creditor: [nil, ""])
+                                 .group_by { |c| c.creditor.strip }
+                                 .transform_values { |list| list.sum(&:remaining_in_base_currency).round(2) }
   end
 
   def create
@@ -32,6 +36,17 @@ class CommitmentsController < ApplicationController
       redirect_to commitments_path, notice: msg
     else
       redirect_to commitments_path, alert: "Ingresa un monto válido para abonar."
+    end
+  end
+
+  def add_charge
+    commitment = @workspace.financial_commitments.find(params[:id])
+    amount = params[:charge_amount].to_f
+
+    if commitment.add_charge!(amount)
+      redirect_to commitments_path, notice: "➕ Se sumaron #{amount} #{commitment.currency} a '#{commitment.title}'. Deuda total pendiente: #{commitment.remaining_amount} #{commitment.currency}."
+    else
+      redirect_to commitments_path, alert: "Ingresa un monto válido para sumar a la deuda."
     end
   end
 

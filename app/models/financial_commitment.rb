@@ -42,6 +42,15 @@ class FinancialCommitment < ApplicationRecord
     (due_date - Date.current).to_i
   end
 
+  def add_charge!(charge_amount)
+    amt = charge_amount.to_f.round(2)
+    return false if amt <= 0
+
+    new_total = (total_amount.to_f + amt).round(2)
+    new_status = paid_amount.to_f.positive? ? :partial : :pending
+    update!(total_amount: new_total, status: new_status)
+  end
+
   def apply_payment!(payment_amount_in_commitment_currency)
     amt = [payment_amount_in_commitment_currency.to_f, remaining_amount].min
     return nil if amt <= 0

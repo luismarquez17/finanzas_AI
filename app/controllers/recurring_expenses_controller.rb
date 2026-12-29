@@ -11,6 +11,12 @@ class RecurringExpensesController < ApplicationController
     default_freq = @frequency_filter == "weekly" ? :weekly : :monthly
     @recurring_expense = @workspace.recurring_expenses.build(currency: @workspace.base_currency, frequency: default_freq, day_of_month: 1, day_of_week: 1)
     @categories = @workspace.categories.order(:name)
+
+    all_items = @workspace.recurring_expenses.to_a
+    @total_accumulated_debt = all_items.sum(&:accumulated_debt_in_base_currency).round(2)
+    @creditor_debts = all_items.select { |r| r.creditor.present? && r.accumulated_debt_in_base_currency.positive? }
+                               .group_by { |r| r.creditor.strip }
+                               .transform_values { |list| list.sum(&:accumulated_debt_in_base_currency).round(2) }
   end
 
   def create
@@ -45,6 +51,6 @@ class RecurringExpensesController < ApplicationController
   end
 
   def recurring_params
-    params.require(:recurring_expense).permit(:description, :amount, :currency, :category_id, :transaction_type, :frequency, :day_of_month, :day_of_week)
+    params.require(:recurring_expense).permit(:description, :amount, :currency, :category_id, :transaction_type, :frequency, :day_of_month, :day_of_week, :creditor)
   end
 end
