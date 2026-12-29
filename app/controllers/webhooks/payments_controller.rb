@@ -8,7 +8,7 @@ module Webhooks
 
     # POST /webhooks/payments
     # Acepta payloads JSON de Stripe, LemonSqueezy, Hotmart o n8n:
-    # { "email": "cliente@gmail.com", "plan_tier": "lifetime" }
+    # { "email": "cliente@gmail.com", "plan_tier": "pro" }
     def create
       email = extract_email
       plan = extract_plan_tier
@@ -64,8 +64,8 @@ module Webhooks
     end
 
     def extract_plan_tier
-      raw = params[:plan_tier].presence || params[:plan].presence || "lifetime"
-      %w[lifetime pro free extra_workspace].include?(raw.to_s) ? raw.to_s : "lifetime"
+      raw = params[:plan_tier].presence || params[:plan].presence || "pro"
+      %w[pro free extra_workspace].include?(raw.to_s) ? raw.to_s : "pro"
     end
   end
 end

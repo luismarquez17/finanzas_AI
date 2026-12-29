@@ -64,9 +64,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_29_040000) do
     t.string "whatsapp_number", default: "584246208725", null: false
     t.decimal "lifetime_price_usd", precision: 12, scale: 2, default: "9.0", null: false
     t.decimal "pro_price_usd", precision: 12, scale: 2, default: "4.0", null: false
-    t.decimal "extra_workspace_price_usd", precision: 12, scale: 2, default: "3.0", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "extra_workspace_price_usd", precision: 12, scale: 2, default: "3.0", null: false
   end
 
   create_table "recurring_expenses", force: :cascade do |t|

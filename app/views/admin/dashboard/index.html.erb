@@ -119,8 +119,8 @@
       </div>
 
       <div>
-        <%= f.label :lifetime_price_usd, "Precio Lifetime ($)", class: "block text-[11px] font-semibold text-theme-secondary mb-1" %>
-        <%= f.number_field :lifetime_price_usd, step: "0.01", class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2 text-xs font-mono text-theme-primary" %>
+        <%= f.label :pro_price_usd, "Precio Pro Mensual ($/mes)", class: "block text-[11px] font-semibold text-theme-secondary mb-1" %>
+        <%= f.number_field :pro_price_usd, step: "0.01", class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2 text-xs font-mono text-theme-primary" %>
       </div>
 
       <div>
@@ -175,7 +175,6 @@
               <td class="px-4 py-3 text-right">
                 <div class="inline-flex gap-1">
                   <%= button_to "Free", update_plan_admin_user_path(u, plan_tier: "free"), method: :patch, class: "px-2 py-1 rounded-lg text-[10px] font-bold bg-theme-sub hover:opacity-80 cursor-pointer" %>
-                  <%= button_to "Lifetime", update_plan_admin_user_path(u, plan_tier: "lifetime"), method: :patch, class: "px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 cursor-pointer" %>
                   <%= button_to "Pro", update_plan_admin_user_path(u, plan_tier: "pro"), method: :patch, class: "px-2 py-1 rounded-lg text-[10px] font-bold bg-amber-500/20 text-amber-400 hover:bg-amber-500/30 cursor-pointer" %>
                 </div>
               </td>

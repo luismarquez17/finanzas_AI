@@ -3,7 +3,7 @@
 class PaymentReport < ApplicationRecord
   belongs_to :user
 
-  enum :plan_tier, { lifetime: 1, pro: 2, extra_workspace: 3 }, default: :lifetime
+  enum :plan_tier, { lifetime: 1, pro: 2, extra_workspace: 3 }, default: :pro
   enum :payment_method, { pagomovil: 0, binance: 1 }, default: :pagomovil
   enum :status, { pending: 0, approved: 1, rejected: 2 }, default: :pending
 
