@@ -168,6 +168,11 @@
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase <%= u.lifetime? ? 'bg-emerald-500/20 text-emerald-400' : (u.pro? ? 'bg-amber-500/20 text-amber-400' : 'bg-theme-sub text-theme-secondary') %>">
                   <%= u.plan_tier %>
                 </span>
+                <% if u.pro? && u.pro_expires_at.present? %>
+                  <div class="text-[10px] font-mono text-theme-secondary mt-0.5">
+                    Vence: <%= u.pro_expires_at.strftime("%d/%m/%y") %>
+                  </div>
+                <% end %>
               </td>
               <td class="px-4 py-3 font-mono"><%= u.workspaces.count %> / <%= u.max_workspaces_count %></td>
               <td class="px-4 py-3 font-mono"><%= u.ai_credits_used %></td>

@@ -20,6 +20,8 @@ class PaymentReport < ApplicationRecord
       update!(status: :approved, reviewed_at: Time.current)
       if extra_workspace?
         user.increment!(:extra_workspaces_limit, 1)
+      elsif pro?
+        user.activate_pro_month!
       else
         user.update!(plan_tier: plan_tier)
       end

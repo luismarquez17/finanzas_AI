@@ -102,7 +102,12 @@ class User < ApplicationRecord
   end
 
   def paid_plan?
-    lifetime? || pro?
+    lifetime? || (pro? && (pro_expires_at.nil? || Time.current <= pro_expires_at))
+  end
+
+  def activate_pro_month!(months: 1)
+    base_time = pro_expires_at.present? && pro_expires_at > Time.current ? pro_expires_at : Time.current
+    update!(plan_tier: :pro, pro_expires_at: base_time + months.months)
   end
 
   def super_admin?

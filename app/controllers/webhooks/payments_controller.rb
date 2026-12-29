@@ -27,6 +27,9 @@ module Webhooks
       if plan == "extra_workspace"
         user.increment!(:extra_workspaces_limit, 1)
         render json: { success: true, email: user.email, extra_workspaces_limit: user.extra_workspaces_limit }, status: :ok
+      elsif plan == "pro"
+        user.activate_pro_month!
+        render json: { success: true, email: user.email, plan_tier: user.plan_tier, pro_expires_at: user.pro_expires_at }, status: :ok
       else
         user.update!(plan_tier: plan)
         render json: { success: true, email: user.email, plan_tier: user.plan_tier }, status: :ok

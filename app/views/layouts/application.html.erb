@@ -169,8 +169,20 @@
           </button>
         </div>
 
-        <!-- Footer Sidebar (Themes & User) -->
+        <!-- Footer Sidebar (Help, Themes & User) -->
         <div class="space-y-3.5 pt-4 border-t border-theme">
+          <!-- Acceso rápido: Ayuda y Pagar -->
+          <div class="grid grid-cols-2 gap-2">
+            <%= link_to support_whatsapp_url, target: "_blank", rel: "noopener", class: "flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-theme-sub border border-theme hover:border-emerald-500/40 text-xs font-bold text-emerald-400 transition" do %>
+              <span>💬</span>
+              <span>Ayuda</span>
+            <% end %>
+            <%= link_to pricing_path, class: "flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-theme-sub border border-theme hover:border-amber-500/40 text-xs font-bold text-theme-primary transition" do %>
+              <span>💳</span>
+              <span>Planes</span>
+            <% end %>
+          </div>
+
           <!-- Selector de Temas Predeterminados -->
           <div>
             <label class="block text-[10px] uppercase font-bold tracking-wider text-theme-secondary mb-1.5">Tema Visual</label>
@@ -229,9 +241,12 @@
             </div>
           </div>
 
-          <!-- Tasa Ticker & Theme selector mobile -->
-          <div class="flex items-center gap-2">
-            <div class="text-[11px] font-mono font-bold bg-theme-sub px-2.5 py-1 rounded-xl border border-theme text-emerald-400">
+          <!-- Tasa Ticker, Ayuda rápida & Salir -->
+          <div class="flex items-center gap-1.5">
+            <%= link_to support_whatsapp_url, target: "_blank", rel: "noopener", class: "text-[11px] font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 px-2.5 py-1 rounded-xl hover:bg-emerald-500/25 transition", title: "Ayuda / Contáctanos" do %>
+              💬 Ayuda
+            <% end %>
+            <div class="text-[11px] font-mono font-bold bg-theme-sub px-2 py-1 rounded-xl border border-theme text-emerald-400">
               $1 = <%= current_workspace&.active_usd_to_ves_rate %> Bs
             </div>
             <%= button_to destroy_user_session_path, method: :delete, class: "p-1.5 text-theme-secondary hover:text-rose-400 rounded-lg", title: "Salir" do %>

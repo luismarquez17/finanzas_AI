@@ -92,9 +92,21 @@
           <span>🇻🇪</span> Datos para Pago Móvil
         </h2>
         <div class="bg-theme-sub border border-theme rounded-2xl p-4 space-y-2 text-xs font-mono">
-          <div class="flex justify-between"><span class="text-theme-secondary">Banco:</span><strong class="text-theme-primary"><%= @setting.pagomovil_bank %></strong></div>
-          <div class="flex justify-between"><span class="text-theme-secondary">Cédula / RIF:</span><strong class="text-theme-primary"><%= @setting.pagomovil_id %></strong></div>
-          <div class="flex justify-between"><span class="text-theme-secondary">Teléfono:</span><strong class="text-emerald-400"><%= @setting.pagomovil_phone %></strong></div>
+          <div class="flex justify-between items-center"><span class="text-theme-secondary">Banco:</span><strong class="text-theme-primary"><%= @setting.pagomovil_bank %></strong></div>
+          <div class="flex justify-between items-center gap-2">
+            <span class="text-theme-secondary">Cédula / RIF:</span>
+            <div class="flex items-center gap-1.5">
+              <strong class="text-theme-primary"><%= @setting.pagomovil_id %></strong>
+              <button type="button" onclick="copyText('<%= j @setting.pagomovil_id %>', this)" class="px-1.5 py-0.5 rounded bg-theme-card border border-theme text-[10px] text-theme-secondary hover:text-emerald-400 cursor-pointer">Copiar</button>
+            </div>
+          </div>
+          <div class="flex justify-between items-center gap-2">
+            <span class="text-theme-secondary">Teléfono:</span>
+            <div class="flex items-center gap-1.5">
+              <strong class="text-emerald-400"><%= @setting.pagomovil_phone %></strong>
+              <button type="button" onclick="copyText('<%= j @setting.pagomovil_phone %>', this)" class="px-1.5 py-0.5 rounded bg-theme-card border border-theme text-[10px] text-theme-secondary hover:text-emerald-400 cursor-pointer">Copiar</button>
+            </div>
+          </div>
           <div class="border-t border-theme pt-2 mt-2 flex justify-between">
             <span class="text-theme-secondary">Pro Mensual ($<%= @setting.pro_price_usd.to_i %>/mes):</span>
             <strong class="text-emerald-400"><%= number_to_currency(@pro_bs, unit: "Bs ", precision: 2) %></strong>
@@ -112,7 +124,13 @@
           <span>🟡</span> Datos para Binance Pay (USDT)
         </h2>
         <div class="bg-theme-sub border border-theme rounded-2xl p-4 space-y-2 text-xs font-mono">
-          <div class="flex justify-between"><span class="text-theme-secondary">Binance ID:</span><strong class="text-amber-400"><%= @setting.binance_pay_id %></strong></div>
+          <div class="flex justify-between items-center gap-2">
+            <span class="text-theme-secondary">Binance ID:</span>
+            <div class="flex items-center gap-1.5">
+              <strong class="text-amber-400"><%= @setting.binance_pay_id %></strong>
+              <button type="button" onclick="copyText('<%= j @setting.binance_pay_id %>', this)" class="px-1.5 py-0.5 rounded bg-theme-card border border-theme text-[10px] text-theme-secondary hover:text-amber-400 cursor-pointer">Copiar</button>
+            </div>
+          </div>
           <% if @setting.binance_email.present? %>
             <div class="flex justify-between"><span class="text-theme-secondary">Correo Binance:</span><strong class="text-theme-primary truncate ml-2"><%= @setting.binance_email %></strong></div>
           <% end %>
@@ -133,32 +151,58 @@
         <%= form_with model: @payment_report, url: payment_reports_path, multipart: true, class: "space-y-4" do |f| %>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <%= f.label :plan_tier, "Plan elegido", class: "block text-xs font-semibold text-theme-secondary mb-1" %>
-              <%= f.select :plan_tier, [["Pro Mensual ($#{@setting.pro_price_usd.to_i}/mes)", "pro"], ["Espacio Adicional +1 ($#{@setting.extra_workspace_price_usd.to_i})", "extra_workspace"]], {}, class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2.5 text-xs font-semibold text-theme-primary" %>
+              <%= f.label :plan_tier, "¿Qué estás pagando?", class: "block text-xs font-semibold text-theme-secondary mb-1" %>
+              <%= f.select :plan_tier, [["Pro Mensual ($#{@setting.pro_price_usd.to_i}/mes)", "pro"], ["Espacio Adicional +1 ($#{@setting.extra_workspace_price_usd.to_i})", "extra_workspace"]], {}, id: "payment_plan_select", onchange: "syncPaymentDefaults()", class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2.5 text-xs font-semibold text-theme-primary" %>
             </div>
 
             <div>
               <%= f.label :payment_method, "Método de pago", class: "block text-xs font-semibold text-theme-secondary mb-1" %>
-              <%= f.select :payment_method, [["Pago Móvil (Bs)", "pagomovil"], ["Binance Pay (USDT)", "binance"]], {}, class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2.5 text-xs font-semibold text-theme-primary" %>
+              <%= f.select :payment_method, [["Pago Móvil (Bs)", "pagomovil"], ["Binance Pay (USDT)", "binance"]], {}, id: "payment_method_select", onchange: "syncPaymentDefaults()", class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2.5 text-xs font-semibold text-theme-primary" %>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="sm:col-span-1">
               <%= f.label :currency, "Moneda", class: "block text-xs font-semibold text-theme-secondary mb-1" %>
-              <%= f.select :currency, [["VES (Bs)", "VES"], ["USD / USDT", "USD"]], {}, class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2.5 text-xs font-mono font-bold text-emerald-400" %>
+              <%= f.select :currency, [["VES (Bs)", "VES"], ["USD / USDT", "USD"]], {}, id: "payment_currency_select", class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2.5 text-xs font-mono font-bold text-emerald-400" %>
             </div>
 
             <div class="sm:col-span-1">
-              <%= f.label :amount_paid, "Monto pagado", class: "block text-xs font-semibold text-theme-secondary mb-1" %>
-              <%= f.number_field :amount_paid, step: "0.01", min: "0.01", required: true, class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2.5 text-xs font-mono font-bold text-theme-primary" %>
+              <%= f.label :amount_paid, "Monto exacto", class: "block text-xs font-semibold text-theme-secondary mb-1" %>
+              <%= f.number_field :amount_paid, step: "0.01", min: "0.01", required: true, id: "payment_amount_input", class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2.5 text-xs font-mono font-bold text-theme-primary" %>
             </div>
 
             <div class="sm:col-span-1">
-              <%= f.label :reference_number, "Nro. Referencia", class: "block text-xs font-semibold text-theme-secondary mb-1" %>
-              <%= f.text_field :reference_number, required: true, placeholder: "Ej. 482910", class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2.5 text-xs font-mono text-theme-primary" %>
+              <%= f.label :reference_number, "Nro. de Referencia", class: "block text-xs font-semibold text-emerald-400 mb-1" %>
+              <%= f.text_field :reference_number, required: true, placeholder: "Ej. 482910", class: "w-full bg-theme-sub border-2 border-emerald-500/40 focus:border-emerald-400 rounded-xl px-3 py-2.5 text-xs font-mono font-bold text-theme-primary focus:outline-none" %>
             </div>
           </div>
+
+          <script>
+            function copyText(text, btn) {
+              navigator.clipboard.writeText(text).then(() => {
+                const orig = btn.textContent;
+                btn.textContent = "✓";
+                setTimeout(() => { btn.textContent = orig; }, 1200);
+              }).catch(() => {});
+            }
+
+            function syncPaymentDefaults() {
+              const plan = document.getElementById("payment_plan_select")?.value;
+              const method = document.getElementById("payment_method_select")?.value;
+              const currencyEl = document.getElementById("payment_currency_select");
+              const amountEl = document.getElementById("payment_amount_input");
+              if (!plan || !method || !currencyEl || !amountEl) return;
+
+              const prices = {
+                pro: { pagomovil: <%= @pro_bs %>, binance: <%= @setting.pro_price_usd.to_f %> },
+                extra_workspace: { pagomovil: <%= @extra_workspace_bs %>, binance: <%= @setting.extra_workspace_price_usd.to_f %> }
+              };
+
+              currencyEl.value = method === "binance" ? "USD" : "VES";
+              amountEl.value = prices[plan]?.[method] ?? "";
+            }
+          </script>
 
           <div>
             <%= f.label :receipt_file, "Captura del comprobante (opcional, máx 2MB)", class: "block text-xs font-semibold text-theme-secondary mb-1" %>

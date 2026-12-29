@@ -4,10 +4,20 @@ class ApplicationController < ActionController::Base
   before_action :authenticate_user!
   before_action :ensure_active_subscription_or_trial!
   before_action :configure_permitted_parameters, if: :devise_controller?
-  helper_method :current_workspace, :available_workspaces, :current_tutorial_area, :should_show_tutorial?, :google_oauth_enabled?
+  helper_method :current_workspace, :available_workspaces, :current_tutorial_area, :should_show_tutorial?, :google_oauth_enabled?, :support_whatsapp_url
 
   def google_oauth_enabled?
     ENV["GOOGLE_CLIENT_ID"].present? && ENV["GOOGLE_CLIENT_SECRET"].present?
+  end
+
+  def support_whatsapp_url(custom_text = nil)
+    return ENV["SUPPORT_WHATSAPP_URL"] if custom_text.blank? && ENV["SUPPORT_WHATSAPP_URL"].present?
+
+    number = PaymentSetting.current.whatsapp_clean_number
+    msg = custom_text.presence || (current_user ? "Hola! Necesito ayuda con FinanzasAI (mi correo es #{current_user.email})." : "Hola! Tengo una duda sobre FinanzasAI.")
+    "https://wa.me/#{number}?text=#{ERB::Util.url_encode(msg)}"
+  rescue StandardError
+    "#"
   end
 
   def current_workspace
