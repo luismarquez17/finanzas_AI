@@ -32,7 +32,12 @@
     </style>
   </head>
 
-  <body data-controller="app-loader" class="h-full min-h-screen bg-theme-main text-theme-primary font-sans antialiased selection:bg-emerald-500 selection:text-white flex flex-col md:flex-row">
+  <body data-controller="app-loader<%= ' notifications' if user_signed_in? %>"
+        <% if user_signed_in? %>
+        data-notifications-enabled-value="<%= current_user.notifications_enabled? %>"
+        data-notifications-alerts-value="<%= active_notifications.to_json %>"
+        <% end %>
+        class="h-full min-h-screen bg-theme-main text-theme-primary font-sans antialiased selection:bg-emerald-500 selection:text-white flex flex-col md:flex-row">
     <!-- Pantalla de carga profesional (solo al cargar la app o iniciar sesión) -->
     <div data-app-loader-target="overlay"
          class="hidden fixed inset-0 z-[100] bg-slate-950/75 backdrop-blur-xl flex flex-col items-center justify-center p-6 transition-opacity duration-300 opacity-0 pointer-events-none no-print">
@@ -52,7 +57,7 @@
       <!-- ============================================== -->
       <aside class="hidden md:flex flex-col w-72 lg:w-80 bg-theme-card border-r border-theme p-4 lg:p-5 justify-between shrink-0 h-screen sticky top-0 overflow-y-auto no-print">
         <div class="space-y-6">
-          <!-- Logo & Brand -->
+          <!-- Logo & Brand + Bell -->
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-3">
               <img src="/icon.png" alt="FinanzasAI" class="w-10 h-10 rounded-2xl object-cover shadow-lg shadow-emerald-500/20 border border-emerald-500/20 shrink-0">
@@ -61,6 +66,19 @@
                 <span class="text-[10px] text-theme-secondary font-mono tracking-wider uppercase">Copiloto Inteligente</span>
               </div>
             </div>
+
+            <!-- Campanita de Recordatorios Desktop -->
+            <button type="button"
+                    data-action="click->notifications#togglePanel"
+                    class="relative p-2 rounded-xl bg-theme-sub border border-theme hover:border-emerald-500/40 text-theme-primary transition cursor-pointer"
+                    title="Recordatorios y sonido">
+              <span class="text-base">🔔</span>
+              <% if active_notifications.any? %>
+                <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center animate-pulse">
+                  <%= active_notifications.size %>
+                </span>
+              <% end %>
+            </button>
           </div>
 
           <!-- Workspace Switcher Selector -->
@@ -246,10 +264,21 @@
             </div>
           </div>
 
-          <!-- Tasa Ticker, Ayuda rápida & Salir -->
+          <!-- Tasa Ticker, Campana, Ayuda rápida & Salir -->
           <div class="flex items-center gap-1.5">
-            <%= link_to support_whatsapp_url, target: "_blank", rel: "noopener", class: "text-[11px] font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 px-2.5 py-1 rounded-xl hover:bg-emerald-500/25 transition", title: "Ayuda / Contáctanos" do %>
-              💬 Ayuda
+            <button type="button"
+                    data-action="click->notifications#togglePanel"
+                    class="relative p-1.5 rounded-xl bg-theme-sub border border-theme text-theme-primary"
+                    title="Recordatorios">
+              <span class="text-xs">🔔</span>
+              <% if active_notifications.any? %>
+                <span class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-rose-500 text-white text-[8px] font-black flex items-center justify-center animate-pulse">
+                  <%= active_notifications.size %>
+                </span>
+              <% end %>
+            </button>
+            <%= link_to support_whatsapp_url, target: "_blank", rel: "noopener", class: "text-[11px] font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 px-2 py-1 rounded-xl hover:bg-emerald-500/25 transition", title: "Ayuda / Contáctanos" do %>
+              💬
             <% end %>
             <div class="text-[11px] font-mono font-bold bg-theme-sub px-2 py-1 rounded-xl border border-theme text-emerald-400">
               $1 = <%= current_workspace&.active_usd_to_ves_rate %> Bs
@@ -463,6 +492,72 @@
           </div>
         </div>
       <% end %>
+
+      <!-- ============================================== -->
+      <!-- PANEL DE RECORDATORIOS Y SONIDO PERSISTENTE    -->
+      <!-- ============================================== -->
+      <div data-notifications-target="panel"
+           class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
+        <div class="w-full max-w-md bg-theme-card border border-theme rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden animate-in slide-in-from-bottom duration-200">
+          <div class="px-5 py-4 border-b border-theme flex items-center justify-between bg-theme-sub/60">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl">🔔</span>
+              <div>
+                <h3 class="text-sm font-black text-theme-primary">Recordatorios Inteligentes</h3>
+                <span data-notifications-target="statusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">
+                  <%= current_user.notifications_enabled? ? "🔔 Sonido Activo" : "🔕 Silenciado" %>
+                </span>
+              </div>
+            </div>
+
+            <button type="button" data-action="click->notifications#togglePanel" class="p-1.5 text-theme-secondary hover:text-theme-primary rounded-xl hover:bg-theme-sub transition cursor-pointer">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <!-- Botón de activación permanente -->
+          <div class="p-4 border-b border-theme bg-theme-sub/30 space-y-2.5">
+            <button type="button"
+                    data-notifications-target="enableBtn"
+                    data-action="click->notifications#enablePermanently"
+                    class="<%= 'hidden' if current_user.notifications_enabled? %> w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-600 hover:to-teal-500 text-slate-950 font-black text-xs shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+              🔔 Activar Recordatorios y Sonido (Siempre Activo)
+            </button>
+
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <button type="button" data-action="click->notifications#testSound" class="flex-1 py-2 px-3 rounded-xl bg-theme-sub border border-theme hover:border-emerald-500/40 text-theme-primary font-semibold transition cursor-pointer">
+                🔊 Probar Sonido
+              </button>
+              <button type="button" data-action="click->notifications#toggleMute" class="flex-1 py-2 px-3 rounded-xl bg-theme-sub border border-theme hover:border-slate-600 text-theme-secondary hover:text-theme-primary font-semibold transition cursor-pointer">
+                <span data-notifications-target="soundToggleText"><%= current_user.notifications_enabled? ? "Silenciar" : "Activar" %></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Lista de Recordatorios Activos -->
+          <div class="p-4 max-h-[55vh] overflow-y-auto space-y-2.5">
+            <% if active_notifications.any? %>
+              <% active_notifications.each do |alert_item| %>
+                <%= link_to alert_item[:url], class: "block bg-theme-sub/60 hover:bg-theme-sub border border-theme rounded-2xl p-3.5 transition" do %>
+                  <div class="flex items-start gap-3">
+                    <span class="text-xl shrink-0"><%= alert_item[:icon] %></span>
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-theme-primary"><%= alert_item[:title] %></div>
+                      <div class="text-[11px] text-theme-secondary mt-0.5 leading-snug"><%= alert_item[:body] %></div>
+                    </div>
+                  </div>
+                <% end %>
+              <% end %>
+            <% else %>
+              <div class="text-center py-8">
+                <div class="text-3xl mb-2">🌿</div>
+                <p class="text-xs font-bold text-theme-primary">Todo al día por hoy</p>
+                <p class="text-[11px] text-theme-secondary mt-1">Te avisaremos con sonido cuando venza algún compromiso, gasto fijo o te caiga un cobro.</p>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
     <% end %>
   </body>
 </html>

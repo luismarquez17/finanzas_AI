@@ -76,6 +76,7 @@ Rails.application.routes.draw do
 
   # User preferences & Onboarding
   post "users/update_theme", to: "users#update_theme"
+  post "users/toggle_notifications", to: "users#toggle_notifications"
   patch "users/update_profile", to: "users#update_profile"
   post "users/reset_data", to: "users#reset_data"
   post "users/complete_onboarding", to: "users#complete_onboarding"

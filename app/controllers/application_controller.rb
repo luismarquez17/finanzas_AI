@@ -4,7 +4,7 @@ class ApplicationController < ActionController::Base
   before_action :authenticate_user!
   before_action :ensure_active_subscription_or_trial!
   before_action :configure_permitted_parameters, if: :devise_controller?
-  helper_method :current_workspace, :available_workspaces, :current_tutorial_area, :should_show_tutorial?, :google_oauth_enabled?, :support_whatsapp_url
+  helper_method :current_workspace, :available_workspaces, :current_tutorial_area, :should_show_tutorial?, :google_oauth_enabled?, :support_whatsapp_url, :active_notifications
 
   def google_oauth_enabled?
     ENV["GOOGLE_CLIENT_ID"].present? && ENV["GOOGLE_CLIENT_SECRET"].present?
@@ -36,6 +36,12 @@ class ApplicationController < ActionController::Base
     return [] unless current_user
 
     @available_workspaces ||= current_user.workspaces.order(:name)
+  end
+
+  def active_notifications
+    return [] unless current_user && current_workspace
+
+    @active_notifications ||= NotificationFeedService.for_user(current_user, current_workspace)
   end
 
   def current_tutorial_area

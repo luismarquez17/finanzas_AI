@@ -30,6 +30,16 @@ class UsersController < ApplicationController
     end
   end
 
+  def toggle_notifications
+    enabled = ActiveModel::Type::Boolean.new.cast(params[:enabled])
+    current_user.update!(notifications_enabled: enabled)
+
+    respond_to do |format|
+      format.json { render json: { success: true, notifications_enabled: current_user.notifications_enabled } }
+      format.html { redirect_back fallback_location: root_path, notice: enabled ? "🔔 Recordatorios y sonido activados permanentemente." : "🔕 Recordatorios silenciados." }
+    end
+  end
+
   def reset_data
     if params[:confirm_phrase].to_s.strip.upcase == "REINICIAR"
       perform_data_reset!(current_user)
@@ -50,6 +60,7 @@ class UsersController < ApplicationController
         ws.transactions.delete_all
         ws.recurring_expenses.delete_all
         ws.salary_installments.delete_all
+        ws.financial_commitments.delete_all
         ws.update!(monthly_salary: 0.0)
       end
       user.update!(ai_credits_used: 0)
