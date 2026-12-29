@@ -19,4 +19,28 @@ class UsersController < ApplicationController
     current_user.reset_all_tutorials!
     redirect_to root_path, notice: "Tutoriales reiniciados. Verás la guía interactiva al entrar a cada sección."
   end
+
+  def update_profile
+    new_name = params[:name].to_s.strip
+    if new_name.present?
+      current_user.update!(name: new_name)
+      redirect_to workspaces_path, notice: "✅ Nombre actualizado a '#{current_user.name}'."
+    else
+      redirect_to workspaces_path, alert: "Por favor escribe un nombre válido."
+    end
+  end
+
+  def reset_data
+    ActiveRecord::Base.transaction do
+      current_user.workspaces.find_each do |ws|
+        ws.transactions.delete_all
+        ws.recurring_expenses.delete_all
+        ws.salary_installments.delete_all
+        ws.update!(monthly_salary: 0.0)
+      end
+      current_user.update!(ai_credits_used: 0)
+    end
+
+    redirect_to root_path, notice: "✅ Datos reiniciados: todos tus movimientos, gastos fijos, cuotas y sueldo están en cero."
+  end
 end

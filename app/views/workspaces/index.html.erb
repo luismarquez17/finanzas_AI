@@ -50,9 +50,16 @@
         <% if current_user.free? %>
           <%= link_to "⭐ Mejorar Plan", pricing_path, class: "px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-bold transition" %>
         <% end %>
-        <%= button_to "Ver Tutorial de nuevo", users_reset_onboarding_path, method: :post, id: "reset-tutorials-btn", class: "px-3.5 py-2 rounded-xl bg-theme-sub border border-theme text-theme-secondary hover:text-white text-xs font-semibold transition" %>
+        <%= button_to "Ver Tutorial de nuevo", users_reset_onboarding_path, method: :post, id: "reset-tutorials-btn", class: "px-3.5 py-2 rounded-xl bg-theme-sub border border-theme text-theme-secondary hover:text-white text-xs font-semibold transition cursor-pointer" %>
+        <%= button_to "🗑️ Reiniciar datos a cero", users_reset_data_path, method: :post, data: { turbo_confirm: "¿Seguro que deseas reiniciar tus datos? Se borrarán todos tus movimientos, gastos fijos, cuotas y tu sueldo volverá a $0." }, class: "px-3.5 py-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 hover:bg-rose-500/25 text-xs font-bold transition cursor-pointer" %>
       </div>
     </div>
+
+    <!-- Editar nombre de perfil -->
+    <%= form_with url: users_update_profile_path, method: :patch, class: "mt-4 pt-4 border-t border-theme flex flex-col sm:flex-row items-stretch sm:items-center gap-2" do |f| %>
+      <%= f.text_field :name, value: current_user.name, placeholder: "Tu nombre completo (ej. Luis Marquez)", required: true, class: "flex-1 bg-theme-sub border border-theme rounded-xl px-3.5 py-2 text-xs text-theme-primary focus:outline-none focus:border-emerald-500" %>
+      <%= f.submit "Guardar Nombre", class: "px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-bold transition cursor-pointer shrink-0" %>
+    <% end %>
   </div>
 
   <!-- Theme selector card -->
