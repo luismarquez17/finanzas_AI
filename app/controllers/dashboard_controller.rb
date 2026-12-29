@@ -18,6 +18,7 @@ class DashboardController < ApplicationController
     @budget_remaining = @workspace.budget_remaining(@month)
 
     @categories = @workspace.categories.order(:name)
+    @salary_installments = @workspace.salary_installments.ordered_by_day
     @recent_transactions = @workspace.current_month_transactions(@month).chronological.includes(:category).limit(10)
     @new_transaction = @workspace.transactions.build(currency: @workspace.base_currency, occurred_at: Time.current)
 

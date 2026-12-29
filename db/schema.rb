@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_29_013100) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_29_023535) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -83,6 +83,17 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_29_013100) do
     t.index ["workspace_id"], name: "index_recurring_expenses_on_workspace_id"
   end
 
+  create_table "salary_installments", force: :cascade do |t|
+    t.bigint "workspace_id", null: false
+    t.string "label", null: false
+    t.decimal "amount", precision: 12, scale: 2, null: false
+    t.integer "pay_day", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["workspace_id", "pay_day"], name: "index_salary_installments_on_workspace_id_and_pay_day"
+    t.index ["workspace_id"], name: "index_salary_installments_on_workspace_id"
+  end
+
   create_table "transactions", force: :cascade do |t|
     t.bigint "workspace_id", null: false
     t.bigint "category_id"
@@ -146,6 +157,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_29_013100) do
   add_foreign_key "payment_reports", "users"
   add_foreign_key "recurring_expenses", "categories"
   add_foreign_key "recurring_expenses", "workspaces"
+  add_foreign_key "salary_installments", "workspaces"
   add_foreign_key "transactions", "categories"
   add_foreign_key "transactions", "workspaces"
   add_foreign_key "workspaces", "users"

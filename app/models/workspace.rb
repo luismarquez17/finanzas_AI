@@ -6,6 +6,7 @@ class Workspace < ApplicationRecord
   has_many :transactions, dependent: :destroy
   has_many :exchange_rates, dependent: :destroy
   has_many :recurring_expenses, dependent: :destroy
+  has_many :salary_installments, dependent: :destroy
 
   validates :name, presence: true
   validates :base_currency, presence: true
@@ -43,11 +44,50 @@ class Workspace < ApplicationRecord
     ((total_expense(month) / base_pool) * 100).round(1)
   end
 
+  def segmented_salary?
+    salary_installments.exists?
+  end
+
+  def salary_received_so_far(month = Date.current)
+    return monthly_salary unless segmented_salary?
+
+    salary_installments.select { |inst| inst.received_in_month?(month) }.sum(&:amount)
+  end
+
+  def salary_pending_to_receive(month = Date.current)
+    return 0.0 unless segmented_salary?
+
+    [monthly_salary - salary_received_so_far(month), 0].max
+  end
+
+  def next_salary_installment(month = Date.current)
+    return nil unless segmented_salary?
+
+    salary_installments.ordered_by_day.find { |inst| !inst.received_in_month?(month) }
+  end
+
+  def cash_available_now(month = Date.current)
+    return salary_remaining(month) unless segmented_salary?
+
+    salary_received_so_far(month) + total_income(month) - total_expense(month)
+  end
+
   def daily_spend_allowance(month = Date.current)
     days_in_month = month.end_of_month.day
-    current_day = (month.month == Date.current.month && month.year == Date.current.year) ? Date.current.day : 1
-    days_left = [days_in_month - current_day + 1, 1].max
+    is_current_month = month.month == Date.current.month && month.year == Date.current.year
+    current_day = is_current_month ? Date.current.day : 1
 
+    if segmented_salary? && is_current_month
+      upcoming = next_salary_installment(month)
+      target_day = upcoming ? [upcoming.pay_day, days_in_month].min : days_in_month
+      days_until_next = [target_day - current_day + 1, 1].max
+      available = cash_available_now(month)
+      return 0.0 if available <= 0
+
+      return (available / days_until_next).round(2)
+    end
+
+    days_left = [days_in_month - current_day + 1, 1].max
     rem = salary_remaining(month)
     return 0.0 if rem <= 0
 
