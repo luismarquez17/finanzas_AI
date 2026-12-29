@@ -45,7 +45,11 @@ class GeminiService
     categories_list = workspace.categories.pluck(:id, :name, :icon).map { |id, n, i| "#{i} #{n} (ID: #{id})" }.join(", ")
     rate = workspace.active_usd_to_ves_rate
     salary = workspace.monthly_salary
+    received = workspace.salary_received_so_far
+    pending = workspace.salary_pending_to_receive
+    next_inst = workspace.next_salary_installment
     spent = workspace.total_expense
+    cash_now = workspace.cash_available_now
     allowance = workspace.daily_spend_allowance
 
     system_instruction = <<~PROMPT
@@ -53,8 +57,11 @@ class GeminiService
       Datos del usuario:
       - Nombre: #{user.name}
       - Moneda Base: #{workspace.base_currency}
-      - Sueldo/Presupuesto del mes: #{salary} #{workspace.base_currency}
+      - Sueldo mensual total: #{salary} #{workspace.base_currency}
+      - Sueldo ya cobrado hasta hoy: #{received} #{workspace.base_currency}
+      - Sueldo pendiente por caer: #{pending} #{workspace.base_currency}#{next_inst ? " (próximo cobro: $#{next_inst.amount} el día #{next_inst.pay_day})" : ""}
       - Total gastado este mes: #{spent} #{workspace.base_currency}
+      - Disponible en mano HOY: #{cash_now} #{workspace.base_currency}
       - Tasa del día: 1 USD = #{rate} VES
       - Margen diario recomendado para gastar hoy: #{allowance} #{workspace.base_currency}
       - Categorías disponibles: #{categories_list}
@@ -142,15 +149,20 @@ class GeminiService
     if normalized.match?(/\b(cuanto|balance|saldo|como voy|presupuesto|disponible)\b/i) && !text.match?(/\d/)
       salary = workspace.monthly_salary
       spent = workspace.total_expense
-      rem = workspace.salary_remaining
+      cash_now = workspace.cash_available_now
+      pending = workspace.salary_pending_to_receive
+      next_inst = workspace.next_salary_installment
       allowance = workspace.daily_spend_allowance
 
       reply = "📊 **Resumen Financiero del Mes**:\n\n"
-      reply += "• **Sueldo Base**: $#{salary}\n" if salary.positive?
+      reply += "• **Sueldo del Mes**: $#{salary}\n" if salary.positive?
       reply += "• **Gastos Acumulados**: $#{spent} (≈ #{(spent * rate).round(2)} Bs)\n"
-      reply += "• **Disponible Real**: $#{rem} (≈ #{(rem * rate).round(2)} Bs)\n"
-      reply += "• **Gasto Diario Sugerido**: $#{allowance}/día para no excederte.\n\n"
-      reply += rem.positive? ? "💡 *¡Vas a buen ritmo! Prioriza tus gastos fijos y mantén un margen de ahorro.*" : "⚠️ *Cuidado: has consumido el total de tu sueldo base este mes.*"
+      reply += "• **Disponible Hoy**: $#{cash_now} (≈ #{(cash_now * rate).round(2)} Bs)\n"
+      if workspace.segmented_salary? && pending.positive?
+        reply += "• **Por Caer**: $#{pending}#{next_inst ? " (próximo cobro: $#{next_inst.amount.to_i} el día #{next_inst.pay_day})" : ""}\n"
+      end
+      reply += "• **Gasto Diario Sugerido**: $#{allowance}/día#{next_inst ? " (hasta el día #{next_inst.pay_day})" : ""}.\n\n"
+      reply += cash_now.positive? ? "💡 *¡Vas a buen ritmo! Prioriza tus gastos fijos y mantén un margen de ahorro.*" : "⚠️ *Cuidado: ya usaste todo lo que te ha caído hasta hoy.*"
 
       return {
         handled: true,
