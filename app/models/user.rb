@@ -77,6 +77,25 @@ class User < ApplicationRecord
   end
 
   FREE_AI_LIMIT = 15
+  TRIAL_DAYS = 15
+
+  def trial_ends_at
+    (created_at || Time.current) + TRIAL_DAYS.days
+  end
+
+  def trial_days_remaining
+    return 0 unless free? && created_at.present?
+
+    [(trial_ends_at.to_date - Date.current).to_i, 0].max
+  end
+
+  def trial_active?
+    free? && (created_at.blank? || Time.current <= trial_ends_at)
+  end
+
+  def trial_expired?
+    free? && !trial_active?
+  end
 
   def has_google_credentials?
     google_access_token.present? || google_refresh_token.present?

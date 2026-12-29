@@ -1,46 +1,28 @@
 <div class="space-y-8 py-4">
   <div class="text-center max-w-2xl mx-auto space-y-2">
     <span class="text-[11px] font-mono uppercase font-bold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-      Planes Simples y Transparentes
+      15 Días de Prueba Gratuita • Luego Plan Pro Mensual
     </span>
     <h1 class="text-2xl sm:text-3xl font-black text-theme-primary tracking-tight">
       Desbloquea el poder completo de FinanzasAI
     </h1>
     <p class="text-xs sm:text-sm text-theme-secondary">
-      Paga fácil por <strong>Pago Móvil</strong>, <strong>Binance Pay</strong> o tarjeta y envía tu comprobante desde aquí mismo o por WhatsApp.
+      Prueba gratis por <strong>15 días</strong> sin tarjeta de crédito. Paga tu mensualidad fácil por <strong>Pago Móvil</strong>, <strong>Binance Pay</strong> o tarjeta.
     </p>
-  </div>
 
-  <!-- 2 Planes: Gratis y Pro Mensual -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl mx-auto">
-    <!-- Plan Free -->
-    <div class="bg-theme-card border border-theme rounded-3xl p-6 flex flex-col justify-between">
-      <div>
-        <div class="text-xs font-bold uppercase tracking-wider text-theme-secondary">Inicial</div>
-        <div class="mt-2 flex items-baseline gap-1">
-          <span class="text-3xl font-black text-theme-primary">$0</span>
-          <span class="text-xs text-theme-secondary">/ siempre</span>
-        </div>
-        <p class="text-xs text-theme-secondary mt-2">Ideal para probar la app y llevar tu control manual.</p>
-
-        <ul class="mt-5 space-y-2.5 text-xs text-theme-primary">
-          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> 1 Espacio de trabajo (Personal)</li>
-          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Registro manual ilimitado</li>
-          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Tasa BCV automática + vista dual USD/Bs</li>
-          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> <%= User::FREE_AI_LIMIT %> consultas con Gemini IA</li>
-          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Reporte imprimible y descarga CSV</li>
-          <li class="flex items-center gap-2 text-theme-secondary"><span>✕</span> Sin sincronización automática a Google Sheets</li>
-        </ul>
-      </div>
-
-      <div class="mt-6">
-        <% if user_signed_in? && current_user.free? %>
-          <div class="w-full py-2.5 rounded-xl bg-theme-sub text-center text-xs font-bold text-theme-secondary">Plan Actual</div>
-        <% elsif !user_signed_in? %>
-          <%= link_to "Comenzar Gratis", new_user_registration_path, class: "block w-full py-2.5 rounded-xl bg-theme-sub hover:opacity-90 text-center text-xs font-bold text-theme-primary transition" %>
+    <% if user_signed_in? && current_user.free? %>
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-bold <%= current_user.trial_active? ? 'bg-amber-500/15 border border-amber-500/30 text-amber-300' : 'bg-rose-500/15 border border-rose-500/30 text-rose-300' %>">
+        <% if current_user.trial_active? %>
+          <span>⏳ Te quedan <strong><%= current_user.trial_days_remaining %> día(s)</strong> de tu prueba gratuita de 15 días.</span>
+        <% else %>
+          <span>🔒 Tu prueba gratuita de 15 días finalizó. Activa Pro Mensual para continuar.</span>
         <% end %>
       </div>
-    </div>
+    <% end %>
+  </div>
+
+  <!-- Plan Pro Mensual (Único plan de suscripción tras los 15 días de prueba) -->
+  <div class="max-w-lg mx-auto">
 
     <!-- Plan Pro Mensual (Destacado) -->
     <div class="bg-theme-card border-2 border-emerald-500 rounded-3xl p-6 flex flex-col justify-between relative shadow-xl shadow-emerald-500/10">

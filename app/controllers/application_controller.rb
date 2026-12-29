@@ -2,6 +2,7 @@
 
 class ApplicationController < ActionController::Base
   before_action :authenticate_user!
+  before_action :ensure_active_subscription_or_trial!
   before_action :configure_permitted_parameters, if: :devise_controller?
   helper_method :current_workspace, :available_workspaces, :current_tutorial_area, :should_show_tutorial?, :google_oauth_enabled?
 
@@ -45,6 +46,16 @@ class ApplicationController < ActionController::Base
   end
 
   protected
+
+  def ensure_active_subscription_or_trial!
+    return unless current_user
+    return if devise_controller?
+    return if controller_name.in?(%w[pricing payment_reports pages pwa])
+    return if controller_path.start_with?("admin/", "webhooks/")
+    return if current_user.super_admin? || current_user.paid_plan? || current_user.trial_active?
+
+    redirect_to pricing_path, alert: "Tu prueba gratuita de #{User::TRIAL_DAYS} días ha finalizado. Activa el Plan Pro Mensual para continuar usando FinanzasAI."
+  end
 
   def configure_permitted_parameters
     devise_parameter_sanitizer.permit(:sign_up, keys: [:name])
