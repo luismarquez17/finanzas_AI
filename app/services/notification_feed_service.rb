@@ -40,9 +40,23 @@ class NotificationFeedService
       end
     end
 
-    # 2. Recordatorios de Gastos Fijos del mes no aplicados aún
+    # 2. Recordatorios de Gastos Fijos no aplicados en el período actual
     workspace.recurring_expenses.each do |rec|
-      next if rec.applied_this_month?
+      next if rec.applied_this_period?
+
+      if rec.weekly?
+        if rec.day_of_week == today.wday
+          alerts << {
+            id: "recurring-weekly-#{rec.id}-#{today.strftime('%Y%W')}",
+            icon: "🗓️",
+            tone: "amber",
+            title: "Pago semanal hoy: #{rec.description}",
+            body: "Toca hoy (#{rec.day_of_week_label}, #{rec.amount} #{rec.currency}). Regístralo en 1 clic.",
+            url: "/recurring_expenses?frequency=weekly"
+          }
+        end
+        next
+      end
 
       if rec.day_of_month <= today.day
         alerts << {

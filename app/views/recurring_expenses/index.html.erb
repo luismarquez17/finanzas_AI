@@ -2,7 +2,7 @@
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-theme">
     <div>
       <h1 class="text-xl font-black text-theme-primary tracking-tight">Gastos Fijos en 1 Clic</h1>
-      <p class="text-xs text-theme-secondary mt-0.5">Guarda tus pagos mensuales (alquiler, internet, teléfono, Netflix) y regístralos con un toque.</p>
+      <p class="text-xs text-theme-secondary mt-0.5">Guarda tus pagos mensuales o semanales (alquiler, internet, suscripciones) y regístralos con un toque.</p>
     </div>
     <%= link_to "← Volver al Dashboard", root_path, class: "text-xs font-semibold text-theme-accent hover:underline" %>
   </div>
@@ -10,7 +10,16 @@
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
     <!-- Lista de gastos fijos -->
     <div class="lg:col-span-7 space-y-3">
-      <h2 class="text-xs font-bold uppercase tracking-wider text-theme-secondary px-1">Tus Pagos Fijos</h2>
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-theme-secondary">Tus Pagos Fijos</h2>
+
+        <!-- Filtro de Frecuencia: Todos / Mensuales / Semanales -->
+        <div class="inline-flex items-center gap-1 bg-theme-sub p-1 rounded-xl border border-theme">
+          <%= link_to "Todos", recurring_expenses_path(frequency: "all"), class: "px-2.5 py-1 rounded-lg text-[11px] font-bold transition #{@frequency_filter == 'all' ? 'bg-theme-accent text-slate-950 shadow-sm' : 'text-theme-secondary hover:text-theme-primary'}" %>
+          <%= link_to "📅 Mensuales", recurring_expenses_path(frequency: "monthly"), class: "px-2.5 py-1 rounded-lg text-[11px] font-bold transition #{@frequency_filter == 'monthly' ? 'bg-theme-accent text-slate-950 shadow-sm' : 'text-theme-secondary hover:text-theme-primary'}" %>
+          <%= link_to "🗓️ Semanales", recurring_expenses_path(frequency: "weekly"), class: "px-2.5 py-1 rounded-lg text-[11px] font-bold transition #{@frequency_filter == 'weekly' ? 'bg-theme-accent text-slate-950 shadow-sm' : 'text-theme-secondary hover:text-theme-primary'}" %>
+        </div>
+      </div>
 
       <% if @recurring_expenses.any? %>
         <% @recurring_expenses.each do |item| %>
@@ -18,9 +27,14 @@
             <div class="flex items-center gap-3 min-w-0">
               <span class="text-2xl p-2 rounded-xl bg-theme-sub shrink-0"><%= item.category&.icon.presence || "🔁" %></span>
               <div class="min-w-0">
-                <div class="text-sm font-bold text-theme-primary truncate"><%= item.description %></div>
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-bold text-theme-primary truncate"><%= item.description %></span>
+                  <span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase shrink-0 <%= item.weekly? ? 'bg-sky-500/20 text-sky-400' : 'bg-emerald-500/15 text-emerald-400' %>">
+                    <%= item.weekly? ? "Semanal" : "Mensual" %>
+                  </span>
+                </div>
                 <div class="text-[11px] text-theme-secondary flex items-center gap-2 flex-wrap">
-                  <span>Día <%= item.day_of_month %> de cada mes</span>
+                  <span><%= item.schedule_label %></span>
                   <span>•</span>
                   <span class="font-mono font-bold <%= item.expense? ? 'text-rose-400' : 'text-emerald-400' %>">
                     <%= format_dual_currency(item.amount, item.currency, @workspace) %>
@@ -30,8 +44,10 @@
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
-              <% if item.applied_this_month? %>
-                <span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 text-[11px] font-bold">✓ Aplicado este mes</span>
+              <% if item.applied_this_period? %>
+                <span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 text-[11px] font-bold">
+                  <%= item.weekly? ? "✓ Aplicado esta semana" : "✓ Aplicado este mes" %>
+                </span>
               <% end %>
 
               <%= button_to "Registrar hoy", apply_recurring_expense_path(item), method: :post, class: "px-3.5 py-2 rounded-xl bg-theme-accent hover:opacity-90 text-slate-950 font-bold text-xs shadow-sm transition cursor-pointer" %>
@@ -63,6 +79,21 @@
             </div>
           <% end %>
 
+          <!-- Frecuencia: Mensual / Semanal -->
+          <div>
+            <%= f.label :frequency, "Frecuencia del pago", class: "block text-xs font-medium text-theme-secondary mb-1" %>
+            <div class="grid grid-cols-2 gap-2 bg-theme-sub p-1 rounded-2xl border border-theme">
+              <label class="flex items-center justify-center gap-1.5 py-2 rounded-xl cursor-pointer transition text-xs font-bold has-[:checked]:bg-emerald-500/20 has-[:checked]:text-emerald-400 has-[:checked]:border has-[:checked]:border-emerald-500/30 text-theme-secondary">
+                <%= f.radio_button :frequency, "monthly", class: "sr-only", onchange: "toggleRecurringFrequency('monthly')" %>
+                <span>📅 Mensual</span>
+              </label>
+              <label class="flex items-center justify-center gap-1.5 py-2 rounded-xl cursor-pointer transition text-xs font-bold has-[:checked]:bg-sky-500/20 has-[:checked]:text-sky-400 has-[:checked]:border has-[:checked]:border-sky-500/30 text-theme-secondary">
+                <%= f.radio_button :frequency, "weekly", class: "sr-only", onchange: "toggleRecurringFrequency('weekly')" %>
+                <span>🗓️ Semanal</span>
+              </label>
+            </div>
+          </div>
+
           <div>
             <%= f.label :description, "Nombre del Pago", class: "block text-xs font-medium text-theme-secondary mb-1" %>
             <%= f.text_field :description, required: true, placeholder: "Ej. Internet Fibra, Alquiler, Netflix", class: "w-full bg-theme-sub border border-theme rounded-xl px-3.5 py-2.5 text-xs text-theme-primary focus:outline-none focus:border-emerald-500" %>
@@ -84,11 +115,30 @@
               <%= f.label :category_id, "Categoría", class: "block text-xs font-medium text-theme-secondary mb-1" %>
               <%= f.collection_select :category_id, @categories, :id, ->(c) { "#{c.icon} #{c.name}" }, { include_blank: "Sin categoría" }, class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2.5 text-xs text-theme-primary focus:outline-none" %>
             </div>
-            <div>
+            <div id="recurring-monthly-day-field" class="<%= @recurring_expense.weekly? ? 'hidden' : '' %>">
               <%= f.label :day_of_month, "Día del mes (1-31)", class: "block text-xs font-medium text-theme-secondary mb-1" %>
-              <%= f.number_field :day_of_month, min: 1, max: 31, value: 1, class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2.5 text-xs font-mono text-theme-primary focus:outline-none" %>
+              <%= f.select :day_of_month, (1..31).map { |d| ["Día #{d}", d] }, {}, class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2.5 text-xs font-mono text-theme-primary focus:outline-none cursor-pointer" %>
+            </div>
+            <div id="recurring-weekly-day-field" class="<%= @recurring_expense.weekly? ? '' : 'hidden' %>">
+              <%= f.label :day_of_week, "Día de la semana", class: "block text-xs font-medium text-theme-secondary mb-1" %>
+              <%= f.select :day_of_week, RecurringExpense::DAYS_OF_WEEK, {}, class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2.5 text-xs text-theme-primary focus:outline-none cursor-pointer" %>
             </div>
           </div>
+
+          <script>
+            function toggleRecurringFrequency(freq) {
+              const monthlyEl = document.getElementById("recurring-monthly-day-field");
+              const weeklyEl = document.getElementById("recurring-weekly-day-field");
+              if (!monthlyEl || !weeklyEl) return;
+              if (freq === "weekly") {
+                monthlyEl.classList.add("hidden");
+                weeklyEl.classList.remove("hidden");
+              } else {
+                weeklyEl.classList.add("hidden");
+                monthlyEl.classList.remove("hidden");
+              }
+            }
+          </script>
 
           <%= f.submit "Guardar Gasto Fijo", class: "w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs shadow-md transition cursor-pointer mt-2" %>
         <% end %>

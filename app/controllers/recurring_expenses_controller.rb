@@ -4,8 +4,12 @@ class RecurringExpensesController < ApplicationController
   before_action :set_workspace
 
   def index
-    @recurring_expenses = @workspace.recurring_expenses.includes(:category).order(:day_of_month, :description)
-    @recurring_expense = @workspace.recurring_expenses.build(currency: @workspace.base_currency, day_of_month: 1)
+    @frequency_filter = params[:frequency].to_s.presence_in(%w[all monthly weekly]) || "all"
+    @recurring_expenses = @workspace.recurring_expenses.includes(:category).order(:frequency, :day_of_month, :day_of_week, :description)
+    @recurring_expenses = @recurring_expenses.public_send(@frequency_filter) if @frequency_filter.in?(%w[monthly weekly])
+
+    default_freq = @frequency_filter == "weekly" ? :weekly : :monthly
+    @recurring_expense = @workspace.recurring_expenses.build(currency: @workspace.base_currency, frequency: default_freq, day_of_month: 1, day_of_week: 1)
     @categories = @workspace.categories.order(:name)
   end
 
@@ -13,9 +17,10 @@ class RecurringExpensesController < ApplicationController
     @recurring_expense = @workspace.recurring_expenses.build(recurring_params)
 
     if @recurring_expense.save
-      redirect_to recurring_expenses_path, notice: "Gasto fijo '#{@recurring_expense.description}' guardado."
+      redirect_to recurring_expenses_path(frequency: @recurring_expense.frequency), notice: "Gasto fijo '#{@recurring_expense.description}' guardado."
     else
-      @recurring_expenses = @workspace.recurring_expenses.includes(:category).order(:day_of_month)
+      @frequency_filter = @recurring_expense.frequency.presence || "all"
+      @recurring_expenses = @workspace.recurring_expenses.includes(:category).order(:frequency, :day_of_month, :day_of_week, :description)
       @categories = @workspace.categories.order(:name)
       render :index, status: :unprocessable_entity
     end
@@ -40,6 +45,6 @@ class RecurringExpensesController < ApplicationController
   end
 
   def recurring_params
-    params.require(:recurring_expense).permit(:description, :amount, :currency, :category_id, :transaction_type, :day_of_month)
+    params.require(:recurring_expense).permit(:description, :amount, :currency, :category_id, :transaction_type, :frequency, :day_of_month, :day_of_week)
   end
 end
