@@ -24,8 +24,13 @@ module Webhooks
         return
       end
 
-      user.update!(plan_tier: plan)
-      render json: { success: true, email: user.email, plan_tier: user.plan_tier }, status: :ok
+      if plan == "extra_workspace"
+        user.increment!(:extra_workspaces_limit, 1)
+        render json: { success: true, email: user.email, extra_workspaces_limit: user.extra_workspaces_limit }, status: :ok
+      else
+        user.update!(plan_tier: plan)
+        render json: { success: true, email: user.email, plan_tier: user.plan_tier }, status: :ok
+      end
     end
 
     private
@@ -60,7 +65,7 @@ module Webhooks
 
     def extract_plan_tier
       raw = params[:plan_tier].presence || params[:plan].presence || "lifetime"
-      %w[lifetime pro free].include?(raw.to_s) ? raw.to_s : "lifetime"
+      %w[lifetime pro free extra_workspace].include?(raw.to_s) ? raw.to_s : "lifetime"
     end
   end
 end

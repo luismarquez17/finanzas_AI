@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_29_023535) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_29_040000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -64,6 +64,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_29_023535) do
     t.string "whatsapp_number", default: "584246208725", null: false
     t.decimal "lifetime_price_usd", precision: 12, scale: 2, default: "9.0", null: false
     t.decimal "pro_price_usd", precision: 12, scale: 2, default: "4.0", null: false
+    t.decimal "extra_workspace_price_usd", precision: 12, scale: 2, default: "3.0", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
   end
@@ -133,6 +134,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_29_023535) do
     t.boolean "onboarded", default: false, null: false
     t.jsonb "seen_tutorials", default: {}, null: false
     t.boolean "admin", default: false, null: false
+    t.integer "extra_workspaces_limit", default: 0, null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["google_uid"], name: "index_users_on_google_uid", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true

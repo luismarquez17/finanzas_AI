@@ -6,12 +6,20 @@ class WorkspacesController < ApplicationController
   end
 
   def new
+    unless current_user.can_create_workspace?
+      extra_price = PaymentSetting.current.extra_workspace_price_usd.to_i
+      redirect_to pricing_path(plan: "extra_workspace", anchor: "reportar-pago"),
+                  alert: "Tu cuenta incluye #{current_user.max_workspaces_count} espacio(s). Adquiere un Espacio Adicional ($#{extra_price} USD) para crear otro espacio (Negocio, Pareja, Hogar)." and return
+    end
+
     @workspace = current_user.workspaces.build(base_currency: "USD", monthly_salary: 0.0)
   end
 
   def create
     unless current_user.can_create_workspace?
-      redirect_to pricing_path, alert: "El plan Gratis incluye 1 espacio. Actualiza a Lifetime o Pro para crear espacios ilimitados (Negocio, Pareja, Hogar)." and return
+      extra_price = PaymentSetting.current.extra_workspace_price_usd.to_i
+      redirect_to pricing_path(plan: "extra_workspace", anchor: "reportar-pago"),
+                  alert: "Tu cuenta incluye #{current_user.max_workspaces_count} espacio(s). Adquiere un Espacio Adicional ($#{extra_price} USD) para crear otro espacio (Negocio, Pareja, Hogar)." and return
     end
 
     @workspace = current_user.workspaces.build(workspace_params)

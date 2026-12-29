@@ -22,7 +22,8 @@ module Admin
         :binance_email,
         :whatsapp_number,
         :lifetime_price_usd,
-        :pro_price_usd
+        :pro_price_usd,
+        :extra_workspace_price_usd
       )
     end
   end

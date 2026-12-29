@@ -3,7 +3,7 @@
 class PaymentReport < ApplicationRecord
   belongs_to :user
 
-  enum :plan_tier, { lifetime: 1, pro: 2 }, default: :lifetime
+  enum :plan_tier, { lifetime: 1, pro: 2, extra_workspace: 3 }, default: :lifetime
   enum :payment_method, { pagomovil: 0, binance: 1 }, default: :pagomovil
   enum :status, { pending: 0, approved: 1, rejected: 2 }, default: :pending
 
@@ -18,8 +18,16 @@ class PaymentReport < ApplicationRecord
   def approve!
     transaction do
       update!(status: :approved, reviewed_at: Time.current)
-      user.update!(plan_tier: plan_tier)
+      if extra_workspace?
+        user.increment!(:extra_workspaces_limit, 1)
+      else
+        user.update!(plan_tier: plan_tier)
+      end
     end
+  end
+
+  def plan_label
+    extra_workspace? ? "ESPACIO EXTRA (+1)" : plan_tier.upcase
   end
 
   def reject!

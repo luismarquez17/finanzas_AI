@@ -2,7 +2,7 @@
 
 class PaymentSetting < ApplicationRecord
   validates :pagomovil_bank, :pagomovil_id, :pagomovil_phone, :binance_pay_id, :whatsapp_number, presence: true
-  validates :lifetime_price_usd, :pro_price_usd, numericality: { greater_than: 0 }
+  validates :lifetime_price_usd, :pro_price_usd, :extra_workspace_price_usd, numericality: { greater_than: 0 }
 
   def self.current
     first_or_create!(
@@ -13,7 +13,8 @@ class PaymentSetting < ApplicationRecord
       binance_email: ENV.fetch("BINANCE_EMAIL", ""),
       whatsapp_number: ENV.fetch("WHATSAPP_NUMBER", "584246208725"),
       lifetime_price_usd: 9.0,
-      pro_price_usd: 4.0
+      pro_price_usd: 4.0,
+      extra_workspace_price_usd: 3.0
     )
   end
 

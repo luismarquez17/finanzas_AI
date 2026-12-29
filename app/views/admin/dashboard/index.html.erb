@@ -123,6 +123,11 @@
         <%= f.number_field :lifetime_price_usd, step: "0.01", class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2 text-xs font-mono text-theme-primary" %>
       </div>
 
+      <div>
+        <%= f.label :extra_workspace_price_usd, "Precio Espacio Extra ($)", class: "block text-[11px] font-semibold text-theme-secondary mb-1" %>
+        <%= f.number_field :extra_workspace_price_usd, step: "0.01", class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2 text-xs font-mono text-theme-primary" %>
+      </div>
+
       <div class="flex items-end">
         <%= f.submit "💾 Guardar Datos de Cobro", class: "w-full py-2 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs cursor-pointer transition" %>
       </div>
@@ -164,7 +169,7 @@
                   <%= u.plan_tier %>
                 </span>
               </td>
-              <td class="px-4 py-3 font-mono"><%= u.workspaces.count %></td>
+              <td class="px-4 py-3 font-mono"><%= u.workspaces.count %> / <%= u.max_workspaces_count %></td>
               <td class="px-4 py-3 font-mono"><%= u.ai_credits_used %></td>
               <td class="px-4 py-3 font-mono text-[11px] text-theme-secondary"><%= u.created_at.strftime("%d/%m/%Y") %></td>
               <td class="px-4 py-3 text-right">

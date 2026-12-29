@@ -1,8 +1,8 @@
 <div id="<%= dom_id(report) %>" class="bg-theme-sub/60 border <%= report.pending? ? 'border-amber-500/40' : 'border-theme' %> rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
   <div class="space-y-1 min-w-0">
     <div class="flex items-center gap-2 flex-wrap">
-      <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase <%= report.lifetime? ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400' %>">
-        <%= report.plan_tier.upcase %>
+      <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase <%= report.lifetime? ? 'bg-emerald-500/20 text-emerald-400' : (report.extra_workspace? ? 'bg-sky-500/20 text-sky-400' : 'bg-amber-500/20 text-amber-400') %>">
+        <%= report.plan_label %>
       </span>
       <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-theme-card border border-theme text-theme-primary">
         <%= report.pagomovil? ? "🇻🇪 Pago Móvil" : "🟡 Binance Pay" %>

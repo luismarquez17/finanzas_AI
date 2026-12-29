@@ -14,7 +14,14 @@ module Admin
             turbo_stream.replace("admin_pending_badge", partial: "admin/payment_reports/pending_badge", locals: { count: PaymentReport.pending.count })
           ]
         end
-        format.html { redirect_to admin_root_path, notice: "✅ Pago aprobado y plan #{@report.plan_tier.upcase} activado para #{@report.user.email}." }
+        format.html do
+          notice_msg = if @report.extra_workspace?
+                         "✅ Pago aprobado y +1 Espacio Adicional activado para #{@report.user.email}."
+                       else
+                         "✅ Pago aprobado y plan #{@report.plan_tier.upcase} activado para #{@report.user.email}."
+                       end
+          redirect_to admin_root_path, notice: notice_msg
+        end
       end
     end
 

@@ -3,7 +3,11 @@
 class ApplicationController < ActionController::Base
   before_action :authenticate_user!
   before_action :configure_permitted_parameters, if: :devise_controller?
-  helper_method :current_workspace, :available_workspaces, :current_tutorial_area, :should_show_tutorial?
+  helper_method :current_workspace, :available_workspaces, :current_tutorial_area, :should_show_tutorial?, :google_oauth_enabled?
+
+  def google_oauth_enabled?
+    ENV["GOOGLE_CLIENT_ID"].present? && ENV["GOOGLE_CLIENT_SECRET"].present?
+  end
 
   def current_workspace
     return nil unless current_user

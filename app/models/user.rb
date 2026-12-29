@@ -104,8 +104,16 @@ class User < ApplicationRecord
     paid_plan?
   end
 
+  def max_workspaces_count
+    1 + extra_workspaces_limit.to_i
+  end
+
+  def remaining_workspace_slots
+    [max_workspaces_count - workspaces.count, 0].max
+  end
+
   def can_create_workspace?
-    paid_plan? || workspaces.count < 1
+    workspaces.count < max_workspaces_count
   end
 
   def tutorial_seen?(area)

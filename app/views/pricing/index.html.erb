@@ -59,7 +59,7 @@
         <ul class="mt-5 space-y-2.5 text-xs text-theme-primary">
           <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> <strong>Sincronización en vivo con Google Sheets</strong></li>
           <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Plantilla maestra clonada en tu Drive</li>
-          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Espacios ilimitados (Personal, Pareja, Negocio)</li>
+          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> 1 espacio incluido (+$<%= @setting.extra_workspace_price_usd.to_i %> USD por espacio extra)</li>
           <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Gemini IA ilimitado (Voz, Texto y Recibos)</li>
           <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Descarga Excel (.csv) e Impresión PDF</li>
         </ul>
@@ -90,7 +90,7 @@
 
         <ul class="mt-5 space-y-2.5 text-xs text-theme-primary">
           <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Todo lo del plan Lifetime</li>
-          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Múltiples negocios separados</li>
+          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> 1 espacio incluido (+$<%= @setting.extra_workspace_price_usd.to_i %> USD por espacio extra)</li>
           <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Análisis predictivo y alertas Gemini</li>
           <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Soporte prioritario de plantillas</li>
         </ul>
@@ -108,6 +108,26 @@
         <% end %>
       </div>
     </div>
+  </div>
+
+  <!-- Add-on: Espacio Adicional -->
+  <div class="max-w-5xl mx-auto bg-theme-card border border-sky-500/40 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg">
+    <div class="space-y-1">
+      <div class="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-sky-400">
+        <span>✨ Add-on • Pago Único por Espacio</span>
+      </div>
+      <h2 class="text-base sm:text-lg font-black text-theme-primary">
+        ¿Necesitas más de un espacio en la misma cuenta?
+      </h2>
+      <p class="text-xs text-theme-secondary">
+        Tu cuenta incluye <strong>1 espacio</strong> (Personal). Agrega un espacio adicional (Negocio, Pareja, Hogar) por solo
+        <strong class="text-sky-400">$<%= @setting.extra_workspace_price_usd.to_i %> USD</strong>
+        <span class="font-mono">(≈ <%= number_to_currency(@extra_workspace_bs, unit: "Bs ", precision: 2) %>)</span> cada uno.
+      </p>
+    </div>
+    <%= link_to pricing_path(plan: "extra_workspace", anchor: "reportar-pago"), class: "shrink-0 py-3 px-5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs text-center shadow-lg transition" do %>
+      + Agregar Espacio ($<%= @setting.extra_workspace_price_usd.to_i %>) ↓
+    <% end %>
   </div>
 
   <!-- ============================================== -->
@@ -132,6 +152,10 @@
             <span class="text-theme-secondary">Pro ($<%= @setting.pro_price_usd.to_i %>/mes):</span>
             <strong class="text-amber-400"><%= number_to_currency(@pro_bs, unit: "Bs ", precision: 2) %></strong>
           </div>
+          <div class="flex justify-between">
+            <span class="text-theme-secondary">Espacio Extra ($<%= @setting.extra_workspace_price_usd.to_i %> c/u):</span>
+            <strong class="text-sky-400"><%= number_to_currency(@extra_workspace_bs, unit: "Bs ", precision: 2) %></strong>
+          </div>
           <div class="text-[10px] text-theme-secondary text-right">Tasa BCV: 1 USD = <%= @rate %> Bs</div>
         </div>
       </div>
@@ -146,6 +170,7 @@
             <div class="flex justify-between"><span class="text-theme-secondary">Correo Binance:</span><strong class="text-theme-primary truncate ml-2"><%= @setting.binance_email %></strong></div>
           <% end %>
           <div class="flex justify-between"><span class="text-theme-secondary">Monto Lifetime:</span><strong class="text-emerald-400"><%= @setting.lifetime_price_usd.to_i %> USDT</strong></div>
+          <div class="flex justify-between"><span class="text-theme-secondary">Espacio Extra (+1):</span><strong class="text-sky-400"><%= @setting.extra_workspace_price_usd.to_i %> USDT</strong></div>
         </div>
       </div>
     </div>
@@ -162,7 +187,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <%= f.label :plan_tier, "Plan elegido", class: "block text-xs font-semibold text-theme-secondary mb-1" %>
-              <%= f.select :plan_tier, [["Fundador Lifetime ($#{@setting.lifetime_price_usd.to_i})", "lifetime"], ["Pro Mensual ($#{@setting.pro_price_usd.to_i}/mes)", "pro"]], {}, class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2.5 text-xs font-semibold text-theme-primary" %>
+              <%= f.select :plan_tier, [["Fundador Lifetime ($#{@setting.lifetime_price_usd.to_i})", "lifetime"], ["Pro Mensual ($#{@setting.pro_price_usd.to_i}/mes)", "pro"], ["Espacio Adicional +1 ($#{@setting.extra_workspace_price_usd.to_i})", "extra_workspace"]], {}, class: "w-full bg-theme-sub border border-theme rounded-xl px-3 py-2.5 text-xs font-semibold text-theme-primary" %>
             </div>
 
             <div>
@@ -210,7 +235,7 @@
             <% @my_reports.each do |r| %>
               <div class="flex items-center justify-between text-xs bg-theme-sub px-3 py-2 rounded-xl border border-theme">
                 <div>
-                  <span class="font-bold text-theme-primary"><%= r.plan_tier.upcase %></span>
+                  <span class="font-bold text-theme-primary"><%= r.plan_label %></span>
                   <span class="text-theme-secondary font-mono ml-1">Ref: <%= r.reference_number %></span>
                 </div>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold <%= r.approved? ? 'bg-emerald-500/20 text-emerald-400' : (r.rejected? ? 'bg-rose-500/20 text-rose-400' : 'bg-amber-500/20 text-amber-400') %>">

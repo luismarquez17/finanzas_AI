@@ -41,7 +41,13 @@ Rails.application.routes.draw do
   end
 
   # App routes
-  root to: "dashboard#index"
+  authenticated :user do
+    root to: "dashboard#index", as: :authenticated_root
+  end
+
+  unauthenticated do
+    root to: "pages#landing"
+  end
 
   resources :workspaces do
     post :switch, on: :member

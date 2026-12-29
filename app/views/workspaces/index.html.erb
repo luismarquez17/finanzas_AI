@@ -2,10 +2,21 @@
   <div class="flex items-center justify-between pb-4 border-b border-theme">
     <div>
       <h1 class="text-xl font-black text-theme-primary tracking-tight">Espacios y Configuración</h1>
-      <p class="text-xs text-theme-secondary mt-0.5">Administra tus perfiles de finanzas, monedas y preferencias</p>
+      <p class="text-xs text-theme-secondary mt-0.5">
+        Espacios usados: <strong class="text-theme-primary"><%= @workspaces.count %> / <%= current_user.max_workspaces_count %></strong>
+        <% unless current_user.can_create_workspace? %>
+          • <%= link_to "Agregar espacio extra ($#{PaymentSetting.current.extra_workspace_price_usd.to_i})", pricing_path(plan: "extra_workspace", anchor: "reportar-pago"), class: "text-sky-400 hover:underline font-bold" %>
+        <% end %>
+      </p>
     </div>
-    <%= link_to new_workspace_path, class: "flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-theme-accent text-slate-950 text-xs font-bold shadow-md hover:opacity-90 transition" do %>
-      <span>+ Nuevo Espacio</span>
+    <% if current_user.can_create_workspace? %>
+      <%= link_to new_workspace_path, class: "flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-theme-accent text-slate-950 text-xs font-bold shadow-md hover:opacity-90 transition" do %>
+        <span>+ Nuevo Espacio</span>
+      <% end %>
+    <% else %>
+      <%= link_to pricing_path(plan: "extra_workspace", anchor: "reportar-pago"), class: "flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold shadow-md transition" do %>
+        <span>+ Espacio Extra ($<%= PaymentSetting.current.extra_workspace_price_usd.to_i %>)</span>
+      <% end %>
     <% end %>
   </div>
 
