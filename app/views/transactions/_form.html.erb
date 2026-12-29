@@ -25,20 +25,76 @@
         <%= f.select :currency,
               [["USD ($)", "USD"], ["VES (Bs)", "VES"], ["COP ($)", "COP"], ["EUR (€)", "EUR"]],
               {},
-              onchange: "const rateInput = document.getElementById('transaction_exchange_rate'); if(this.value === 'VES'){ rateInput.value = '#{@workspace.active_usd_to_ves_rate}'; } else if(this.value === '#{@workspace.base_currency}'){ rateInput.value = '1.0'; }",
+              id: "transaction_currency",
+              onchange: "updateExchangeRateUI()",
               class: "w-32 bg-theme-sub border border-theme rounded-xl px-3 py-3 text-sm font-bold text-emerald-400 focus:outline-none focus:border-emerald-500" %>
-        <%= f.number_field :amount, step: "0.01", min: "0.01", required: true, autofocus: true, placeholder: "0.00", class: "w-full bg-theme-sub border border-theme rounded-xl px-4 py-3 text-xl font-bold font-mono text-theme-primary placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500" %>
+        <%= f.number_field :amount, step: "0.01", min: "0.01", required: true, autofocus: true, placeholder: "0.00", id: "transaction_amount", oninput: "updateExchangePreview()", class: "w-full bg-theme-sub border border-theme rounded-xl px-4 py-3 text-xl font-bold font-mono text-theme-primary placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500" %>
       </div>
     </div>
 
-    <!-- Tasa de Cambio -->
-    <div>
-      <div class="flex items-center justify-between mb-1.5">
-        <%= f.label :exchange_rate, "Tasa de Cambio (respecto a #{@workspace.base_currency})", class: "text-xs font-medium text-theme-secondary" %>
-        <span class="text-[11px] text-theme-secondary">1.0 si es la misma moneda</span>
+    <!-- Tasa de Cambio (solo visible cuando la moneda es distinta a la moneda base) -->
+    <% same_currency = (@transaction.currency || @workspace.base_currency).to_s.upcase == @workspace.base_currency.to_s.upcase %>
+    <div id="exchange-rate-wrapper" class="<%= same_currency ? 'hidden' : '' %> bg-theme-sub/50 border border-theme rounded-2xl p-3.5 space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <%= f.label :exchange_rate, "Tasa aplicada (1 #{@workspace.base_currency} =)", class: "text-xs font-semibold text-theme-primary" %>
+        <button type="button" onclick="applyLiveRate()" class="text-[11px] font-bold text-emerald-400 hover:underline cursor-pointer">
+          Usar tasa del día (<%= @workspace.active_usd_to_ves_rate %> Bs)
+        </button>
       </div>
-      <%= f.number_field :exchange_rate, step: "0.0001", min: "0.0001", value: (@transaction.exchange_rate || 1.0), class: "w-full bg-theme-sub border border-theme rounded-xl px-4 py-2.5 text-sm font-mono text-theme-primary focus:outline-none focus:border-emerald-500" %>
+      <%= f.number_field :exchange_rate, step: "0.0001", min: "0.0001", value: (@transaction.exchange_rate || 1.0), id: "transaction_exchange_rate", oninput: "updateExchangePreview()", class: "w-full bg-theme-card border border-theme rounded-xl px-4 py-2 text-sm font-mono font-bold text-theme-primary focus:outline-none focus:border-emerald-500" %>
+      <div id="exchange-preview" class="text-[11px] font-mono text-emerald-400"></div>
     </div>
+
+    <script>
+      function updateExchangeRateUI() {
+        const currencyEl = document.getElementById("transaction_currency");
+        const rateInput = document.getElementById("transaction_exchange_rate");
+        const wrapper = document.getElementById("exchange-rate-wrapper");
+        if (!currencyEl || !rateInput || !wrapper) return;
+
+        const baseCurrency = "<%= @workspace.base_currency %>";
+        const liveVesRate = "<%= @workspace.active_usd_to_ves_rate %>";
+        const selected = currencyEl.value;
+
+        if (selected === baseCurrency) {
+          wrapper.classList.add("hidden");
+          rateInput.value = "1.0";
+        } else {
+          wrapper.classList.remove("hidden");
+          if (selected === "VES") {
+            rateInput.value = liveVesRate;
+          }
+        }
+        updateExchangePreview();
+      }
+
+      function applyLiveRate() {
+        const rateInput = document.getElementById("transaction_exchange_rate");
+        if (rateInput) {
+          rateInput.value = "<%= @workspace.active_usd_to_ves_rate %>";
+          updateExchangePreview();
+        }
+      }
+
+      function updateExchangePreview() {
+        const currencyEl = document.getElementById("transaction_currency");
+        const amountEl = document.getElementById("transaction_amount");
+        const rateEl = document.getElementById("transaction_exchange_rate");
+        const previewEl = document.getElementById("exchange-preview");
+        if (!currencyEl || !amountEl || !rateEl || !previewEl) return;
+
+        const amount = parseFloat(amountEl.value);
+        const rate = parseFloat(rateEl.value);
+        if (currencyEl.value !== "<%= @workspace.base_currency %>" && amount > 0 && rate > 0) {
+          previewEl.textContent = "Equivale a $" + (amount / rate).toFixed(2) + " <%= @workspace.base_currency %>";
+        } else {
+          previewEl.textContent = "";
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", updateExchangePreview);
+      document.addEventListener("turbo:load", updateExchangePreview);
+    </script>
 
     <!-- Categoría -->
     <div>
