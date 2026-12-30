@@ -74,7 +74,7 @@
                     title="Recordatorios y sonido">
               <span class="text-base">🔔</span>
               <% if active_notifications.any? %>
-                <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center animate-pulse">
+                <span data-notifications-target="badge" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center animate-pulse">
                   <%= active_notifications.size %>
                 </span>
               <% end %>
@@ -272,7 +272,7 @@
                     title="Recordatorios">
               <span class="text-xs">🔔</span>
               <% if active_notifications.any? %>
-                <span class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-rose-500 text-white text-[8px] font-black flex items-center justify-center animate-pulse">
+                <span data-notifications-target="badge" class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-rose-500 text-white text-[8px] font-black flex items-center justify-center animate-pulse">
                   <%= active_notifications.size %>
                 </span>
               <% end %>

@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["panel", "statusBadge", "enableBtn", "soundToggleText"]
+  static targets = ["panel", "statusBadge", "enableBtn", "soundToggleText", "badge"]
   static values = {
     enabled: Boolean,
     alerts: Array
@@ -23,7 +23,39 @@ export default class extends Controller {
   togglePanel() {
     if (this.hasPanelTarget) {
       this.panelTarget.classList.toggle("hidden")
+      this.markAllAsRead()
     }
+  }
+
+  getReadAlertIds() {
+    try {
+      return JSON.parse(localStorage.getItem("finanzas_ai_read_alerts") || "[]")
+    } catch (_) {
+      return []
+    }
+  }
+
+  markAllAsRead() {
+    const currentIds = this.alertsValue.map((a) => a.id)
+    if (currentIds.length === 0) return
+
+    const merged = [...new Set([...this.getReadAlertIds(), ...currentIds])].slice(-100)
+    localStorage.setItem("finanzas_ai_read_alerts", JSON.stringify(merged))
+    this.updateBadgeCount()
+  }
+
+  updateBadgeCount() {
+    const readIds = this.getReadAlertIds()
+    const unreadCount = this.alertsValue.filter((a) => !readIds.includes(a.id)).length
+
+    this.badgeTargets.forEach((badge) => {
+      if (unreadCount > 0) {
+        badge.textContent = unreadCount
+        badge.classList.remove("hidden")
+      } else {
+        badge.classList.add("hidden")
+      }
+    })
   }
 
   async enablePermanently() {
@@ -170,5 +202,7 @@ export default class extends Controller {
     if (this.hasSoundToggleTextTarget) {
       this.soundToggleTextTarget.innerText = this.enabledValue ? "Silenciar" : "Activar"
     }
+
+    this.updateBadgeCount()
   }
 }
