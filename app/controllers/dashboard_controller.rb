@@ -23,6 +23,12 @@ class DashboardController < ApplicationController
     @new_transaction = @workspace.transactions.build(currency: @workspace.base_currency, occurred_at: Time.current)
 
     @category_breakdown = build_category_breakdown
+
+    @cash_now = @workspace.cash_available_now(@month).to_f.round(2)
+    @pending_commitments_total = @workspace.financial_commitments.active.to_a.sum(&:remaining_in_base_currency).round(2)
+    @pending_recurring_total = @workspace.recurring_expenses.select { |r| r.expense? && !r.applied_this_period? }.sum(&:accumulated_debt_in_base_currency).round(2)
+    @reserved_obligations = (@pending_commitments_total + @pending_recurring_total).round(2)
+    @true_free_cash = [@cash_now - @reserved_obligations, 0.0].max.round(2)
   end
 
   private
