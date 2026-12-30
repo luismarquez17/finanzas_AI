@@ -15,16 +15,24 @@ class GeminiService
   }.freeze
 
   def self.api_url
-    model = ENV.fetch("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    model = ENV.fetch("GEMINI_MODEL", "gemini-2.5-flash")
     "https://generativelanguage.googleapis.com/v1beta/models/#{model}:generateContent"
   end
 
-  def self.process_message(message:, workspace:, user:, image_base64: nil)
+  def self.process_message(message:, workspace:, user:, image_base64: nil, mime_type: "image/jpeg", attachment_data_uri: nil)
     api_key = ENV["GEMINI_API_KEY"]
 
-    # 1. Las imágenes/recibos siempre requieren visión de Gemini
+    # 1. Las imágenes/documentos/facturas siempre requieren visión de Gemini
     if image_base64.present? && api_key.present?
-      return call_gemini_api(api_key: api_key, message: message, workspace: workspace, user: user, image_base64: image_base64)
+      return call_gemini_api(
+        api_key: api_key,
+        message: message,
+        workspace: workspace,
+        user: user,
+        image_base64: image_base64,
+        mime_type: mime_type,
+        attachment_data_uri: attachment_data_uri
+      )
     end
 
     # 2. Modo ahorro: intentar primero con el motor local ($0) para comandos y consultas claras
@@ -41,7 +49,7 @@ class GeminiService
     end
   end
 
-  def self.call_gemini_api(api_key:, message:, workspace:, user:, image_base64: nil)
+  def self.call_gemini_api(api_key:, message:, workspace:, user:, image_base64: nil, mime_type: "image/jpeg", attachment_data_uri: nil)
     categories_list = workspace.categories.pluck(:id, :name, :icon).map { |id, n, i| "#{i} #{n} (ID: #{id})" }.join(", ")
     rate = workspace.active_usd_to_ves_rate
     salary = workspace.monthly_salary
@@ -53,7 +61,7 @@ class GeminiService
     allowance = workspace.daily_spend_allowance
 
     system_instruction = <<~PROMPT
-      Eres "FinanzasAI Bot", un copiloto financiero inteligente, cálido y analítico para personas y emprendedores.
+      Eres "FinanzasAI Bot", un copiloto financiero experto en lectura de documentos (facturas fiscales, tickets POS, recibos, cheques, capturas de Pago Móvil, Zelle, Binance Pay, transferencias bancarias y notas de entrega).
       Datos del usuario:
       - Nombre: #{user.name}
       - Moneda Base: #{workspace.base_currency}
@@ -65,20 +73,29 @@ class GeminiService
       - Tasa del día: 1 USD = #{rate} VES
       - Margen diario recomendado para gastar hoy: #{allowance} #{workspace.base_currency}
       - Categorías disponibles: #{categories_list}
+      - Fecha de hoy: #{Date.current.iso8601}
 
-      INSTRUCCIONES CLAVE:
-      1. Si el usuario reporta transacciones (gastos, compras, pagos, ingresos o sueldos):
+      INSTRUCCIONES CLAVE PARA DOCUMENTOS Y MENSAJES:
+      1. Si el usuario sube una imagen/PDF de factura, recibo, ticket, cheque o captura de pago, o reporta transacciones en texto:
+         - Extrae el **TOTAL FINAL** real pagado o recibido (NO confundas subtotal, base imponible o IVA por separado con el total).
+         - Identifica la moneda exacta: "USD", "VES" (si dice Bs, Bs.D, Bs.S o Bolívares), "EUR" o "COP".
+         - Determina si es "expense" (factura pagada, compra, recibo, pago enviado) o "income" (cheque recibido a favor del usuario, depósito recibido, nómina, pago entrante).
+         - Redacta una "description" clara y profesional con: Comercio/Emisor + concepto resumido + Nro. de factura/cheque/referencia si es visible (ej. "Farmatodo — Medicinas (Fact. #004218)", "Pago Móvil a Carlos — Almuerzo (Ref. 482910)").
+         - Si el documento muestra claramente una fecha válida (YYYY-MM-DD), inclúyela en "occurred_at"; si no es legible, usa "#{Date.current.iso8601}".
+         - Elige el "category_id" más preciso de la lista de categorías.
+         - Si el documento está completamente borroso o ilegible y no se distingue el monto, responde con "intent": "chat" pidiendo una foto más nítida, SIN inventar montos.
          Debes responder ESTRICTAMENTE en formato JSON con la siguiente estructura:
          {
            "intent": "log_transactions",
-           "reply": "Mensaje amigable confirmando lo registrado con emojis",
+           "reply": "Mensaje amigable confirmando exactamente qué documento se leyó, comercio, monto, categoría y que la foto quedó guardada en el movimiento",
            "transactions": [
              {
                "transaction_type": "expense" | "income",
                "amount": 15.0,
-               "currency": "USD" | "VES",
+               "currency": "USD" | "VES" | "EUR" | "COP",
                "exchange_rate": #{rate},
-               "description": "Almuerzo con cliente",
+               "description": "Farmatodo — Medicinas (Fact. #004218)",
+               "occurred_at": "YYYY-MM-DD",
                "category_id": <ID numérico de la categoría más adecuada o null>
              }
            ]
@@ -94,19 +111,19 @@ class GeminiService
     uri = URI("#{api_url}?key=#{api_key}")
     http = Net::HTTP.new(uri.host, uri.port)
     http.use_ssl = true
-    http.open_timeout = 10
-    http.read_timeout = 15
+    http.open_timeout = 12
+    http.read_timeout = 25
 
     parts = []
     if image_base64.present?
       parts << {
         inline_data: {
-          mime_type: "image/jpeg",
+          mime_type: mime_type.presence || "image/jpeg",
           data: image_base64
         }
       }
     end
-    parts << { text: message.presence || "Analiza esta factura o recibo y extrae los gastos." }
+    parts << { text: message.presence || "Analiza este documento financiero (factura, recibo, cheque o comprobante), extrae todos los datos reales y regístralo con precisión." }
 
     body = {
       system_instruction: {
@@ -129,8 +146,14 @@ class GeminiService
       data = JSON.parse(res.body)
       text_response = data.dig("candidates", 0, "content", "parts", 0, "text")
       parsed_json = JSON.parse(text_response)
-      execute_extracted_transactions(parsed_json, workspace).merge(used_api: true)
+      execute_extracted_transactions(
+        parsed_json,
+        workspace,
+        has_attachment: image_base64.present?,
+        attachment_data_uri: attachment_data_uri
+      ).merge(used_api: true)
     else
+      Rails.logger.error("Gemini HTTP #{res.code}: #{res.body}")
       local = try_local_nlp(message: message, workspace: workspace, user: user)
       local[:handled] ? local : default_help_response(user)
     end
@@ -255,7 +278,7 @@ class GeminiService
     }
   end
 
-  def self.execute_extracted_transactions(parsed_json, workspace)
+  def self.execute_extracted_transactions(parsed_json, workspace, has_attachment: false, attachment_data_uri: nil)
     created = []
     transactions_data = parsed_json["transactions"] || []
 
@@ -270,6 +293,12 @@ class GeminiService
 
       category = workspace.categories.find_by(id: cat_id) || workspace.categories.first
 
+      parsed_date = begin
+        Date.parse(t_data["occurred_at"].to_s).in_time_zone.change(hour: Time.current.hour, min: Time.current.min) if t_data["occurred_at"].present?
+      rescue ArgumentError
+        nil
+      end
+
       t = workspace.transactions.create(
         amount: amt,
         currency: curr,
@@ -277,8 +306,9 @@ class GeminiService
         transaction_type: t_type,
         description: t_data["description"].presence || "Registro IA",
         category: category,
-        source: :text_ai,
-        occurred_at: Time.current
+        source: has_attachment ? :receipt_ai : :text_ai,
+        receipt_image_data: attachment_data_uri,
+        occurred_at: parsed_date || Time.current
       )
       created << t if t.persisted?
     end

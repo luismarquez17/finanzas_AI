@@ -53,6 +53,22 @@
     </div>
   </div>
 
+  <!-- Banner de Automatización IA -->
+  <div class="bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-sky-500/10 border border-emerald-500/30 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-xl shrink-0">
+        📸
+      </div>
+      <div>
+        <div class="text-xs sm:text-sm font-black text-theme-primary">Con solo subir tu factura, cheque o capture, la IA lo registra todo</div>
+        <div class="text-[11px] text-theme-secondary">Extrae monto, moneda, descripción, categoría y guarda la foto en el movimiento automáticamente.</div>
+      </div>
+    </div>
+    <button type="button" onclick="document.getElementById('ai-chat-drawer').classList.remove('hidden')" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-md transition cursor-pointer">
+      ⚡ Subir Documento con IA
+    </button>
+  </div>
+
   <!-- ============================================== -->
   <!-- 4 KPI CARDS GRID (Sueldo, Gastos, Disponible, Margen) -->
   <!-- ============================================== -->
@@ -292,6 +308,11 @@
                     <%= t.expense? ? "-" : "+" %><%= format_dual_currency(t.amount, t.currency, @workspace) %>
                   </div>
                 </div>
+                <% if t.receipt_image_data.present? %>
+                  <button type="button" data-receipt="<%= t.receipt_image_data %>" onclick="openReceiptModal(this.dataset.receipt)" class="px-2 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/25 text-[10px] font-bold cursor-pointer transition" title="Ver documento adjunto">
+                    🧾 Ver
+                  </button>
+                <% end %>
                 <%= link_to edit_transaction_path(t), class: "text-theme-secondary hover:text-emerald-400 p-1 rounded-lg hover:bg-theme-sub transition", title: "Editar" do %>
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                 <% end %>

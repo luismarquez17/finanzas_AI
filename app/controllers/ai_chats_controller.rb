@@ -4,7 +4,7 @@ class AiChatsController < ApplicationController
   def create
     unless current_user.can_use_ai?
       render json: {
-        reply: "⚡ Alcanzaste el límite de #{User::FREE_AI_LIMIT} mensajes gratis con Gemini IA este mes.\n\nPuedes seguir registrando gastos manualmente ilimitadamente, o desbloquear IA ilimitada + Google Sheets automático en FinanzasAI Lifetime o Pro (/pricing).",
+        reply: "⚡ Alcanzaste el límite de #{User::FREE_AI_LIMIT} mensajes gratis con Gemini IA durante tu prueba.\n\nPuedes seguir registrando gastos manualmente ilimitadamente, o activar el Plan Pro Mensual (/pricing) para usar IA ilimitada + Google Sheets automático.",
         intent: "upgrade_required",
         created_count: 0,
         upgrade_url: pricing_path
@@ -15,17 +15,32 @@ class AiChatsController < ApplicationController
     workspace = current_workspace
     user_message = params[:message].to_s.strip
     image_base64 = nil
+    mime_type = "image/jpeg"
+    attachment_data_uri = nil
 
     if params[:image].present?
+      if params[:image].size > 4.megabytes
+        render json: {
+          reply: "⚠️ El archivo pesa más de 4 MB. Por favor sube una foto o PDF más ligero.",
+          intent: "chat",
+          created_count: 0
+        }, status: :ok
+        return
+      end
+
       image_data = params[:image].read
       image_base64 = Base64.strict_encode64(image_data)
+      mime_type = params[:image].content_type.presence || "image/jpeg"
+      attachment_data_uri = "data:#{mime_type};base64,#{image_base64}"
     end
 
     result = GeminiService.process_message(
       message: user_message,
       workspace: workspace,
       user: current_user,
-      image_base64: image_base64
+      image_base64: image_base64,
+      mime_type: mime_type,
+      attachment_data_uri: attachment_data_uri
     )
 
     current_user.increment!(:ai_credits_used)

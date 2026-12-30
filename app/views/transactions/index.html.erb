@@ -68,6 +68,12 @@
                     </div>
                   </div>
 
+                  <% if t.receipt_image_data.present? %>
+                    <button type="button" data-receipt="<%= t.receipt_image_data %>" onclick="openReceiptModal(this.dataset.receipt)" class="px-2 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/25 text-[10px] font-bold cursor-pointer transition" title="Ver documento adjunto">
+                      🧾 Ver
+                    </button>
+                  <% end %>
+
                   <%= link_to edit_transaction_path(t), class: "text-theme-secondary hover:text-emerald-400 p-1.5 rounded-lg hover:bg-theme-sub transition", title: "Editar" do %>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
