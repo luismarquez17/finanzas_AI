@@ -186,9 +186,9 @@
           <button id="desktop-ai-trigger"
                   type="button"
                   onclick="document.getElementById('ai-chat-drawer').classList.remove('hidden')"
-                  class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 active:scale-95 transition">
-            <span class="text-base">🤖</span>
-            <span>Chatear con Gemini</span>
+                  class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-xs flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(16,185,129,0.4)] hover:shadow-[0_0_32px_rgba(16,185,129,0.65)] active:scale-95 transition cursor-pointer">
+            <span class="text-base">⚡</span>
+            <span>Copiloto IA • Subir Factura</span>
           </button>
         </div>
 
@@ -354,6 +354,19 @@
           <% end %>
         </div>
       </nav>
+
+      <!-- Botón Flotante 1-Clic de IA en PC (esquina inferior derecha) -->
+      <button id="desktop-floating-ai-trigger"
+              type="button"
+              onclick="document.getElementById('ai-chat-drawer').classList.remove('hidden')"
+              class="hidden md:flex fixed bottom-6 right-6 z-40 items-center gap-2.5 px-5 py-3.5 rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-xs shadow-[0_0_30px_rgba(16,185,129,0.55)] hover:shadow-[0_0_40px_rgba(16,185,129,0.8)] hover:-translate-y-0.5 active:scale-95 transition cursor-pointer no-print">
+        <span class="relative flex h-2.5 w-2.5">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-slate-950 opacity-60"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-slate-950"></span>
+        </span>
+        <span class="text-base leading-none">⚡</span>
+        <span>IA • Registrar / Factura</span>
+      </button>
 
       <!-- ============================================== -->
       <!-- MODAL / DRAWER CHAT GEMINI (Universal)         -->
