@@ -97,12 +97,12 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_29_220000) do
     t.string "currency", default: "USD", null: false
     t.integer "transaction_type", default: 0, null: false
     t.integer "day_of_month", default: 1, null: false
-    t.integer "frequency", default: 0, null: false
-    t.integer "day_of_week", default: 1, null: false
-    t.string "creditor"
     t.datetime "last_applied_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "frequency", default: 0, null: false
+    t.integer "day_of_week", default: 1, null: false
+    t.string "creditor"
     t.index ["category_id"], name: "index_recurring_expenses_on_category_id"
     t.index ["workspace_id"], name: "index_recurring_expenses_on_workspace_id"
   end
@@ -130,9 +130,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_29_220000) do
     t.datetime "occurred_at", null: false
     t.integer "source", default: 0, null: false
     t.boolean "synced_to_sheet", default: false, null: false
-    t.text "receipt_image_data"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "receipt_image_data"
     t.index ["category_id"], name: "index_transactions_on_category_id"
     t.index ["transaction_type"], name: "index_transactions_on_transaction_type"
     t.index ["workspace_id", "occurred_at"], name: "index_transactions_on_workspace_id_and_occurred_at"

@@ -1,75 +1,396 @@
-<div class="space-y-12 py-6">
-  <!-- Hero Section -->
-  <section class="text-center max-w-3xl mx-auto space-y-6 pt-4">
-    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
-      <img src="/icon.png" alt="FinanzasAI" class="w-4 h-4 rounded object-cover">
-      <span><%= google_oauth_enabled? ? "App Móvil + Google Sheets Automático + Gemini IA" : "App Móvil + Lectura IA de Facturas + Doble Moneda USD/Bs" %></span>
+<div class="space-y-16 sm:space-y-20 pb-10">
+  <!-- ============================================== -->
+  <!-- TOP NAVIGATION BAR (Pública)                   -->
+  <!-- ============================================== -->
+  <nav class="flex items-center justify-between gap-4 py-2 border-b border-theme/60">
+    <div class="flex items-center gap-2.5">
+      <img src="/icon.png" alt="FinanzasAI" class="w-9 h-9 rounded-xl object-cover shadow-md border border-emerald-500/30">
+      <div>
+        <span class="text-base font-black tracking-tight text-theme-primary block leading-none">FinanzasAI</span>
+        <span class="text-[10px] font-mono text-emerald-400 uppercase tracking-wider">PWA + IA + Sheets</span>
+      </div>
     </div>
 
-    <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-theme-primary leading-tight">
-      Controla tu dinero en segundos con solo subir una foto o escribir.
-    </h1>
+    <div class="hidden md:flex items-center gap-6 text-xs font-semibold text-theme-secondary">
+      <a href="#comparativa" class="hover:text-theme-primary transition">Sin vs. Con la App</a>
+      <a href="#quiz" class="hover:text-theme-primary transition">Personalizar</a>
+      <a href="#funciones" class="hover:text-theme-primary transition">Funciones</a>
+      <%= link_to "Planes", pricing_path, class: "hover:text-theme-primary transition" %>
+    </div>
 
-    <p class="text-sm sm:text-base text-theme-secondary max-w-2xl mx-auto leading-relaxed">
-      Dile a <strong>FinanzasAI</strong> lo que gastaste por voz, texto o foto de tu factura, cheque o capture. La app calcula tu dinero libre real en tiempo real, convierte <strong>USD y Bolívares</strong> con la tasa del día y exporta a <strong>Excel y PDF</strong>.
-    </p>
+    <div class="flex items-center gap-2">
+      <%= link_to "Iniciar Sesión", new_user_session_path, class: "px-3.5 py-2 rounded-xl text-xs font-bold text-theme-secondary hover:text-theme-primary transition" %>
+      <%= link_to "Probar Gratis", new_user_registration_path, class: "px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs shadow-lg shadow-emerald-500/20 transition" %>
+    </div>
+  </nav>
 
-    <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-      <% if google_oauth_enabled? %>
-        <%= button_to user_google_oauth2_omniauth_authorize_path, method: :post, data: { turbo: false }, class: "w-full sm:w-auto flex items-center justify-center gap-3 bg-white hover:bg-slate-100 text-slate-900 font-bold py-3.5 px-6 rounded-2xl shadow-xl transition active:scale-95 cursor-pointer text-sm" do %>
-          <svg class="w-5 h-5" viewBox="0 0 24 24">
-            <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.5 1 3.7 3.6 1.9 7.3l3.7 2.9C6.5 7.3 9 5 12 5z"/>
-            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.3H12v4.6h6.5c-.3 1.5-1.1 2.8-2.4 3.7l3.7 2.9c2.2-2 3.7-5 3.7-8.9z"/>
-            <path fill="#FBBC05" d="M5.6 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.9 7.3C.7 9.7 0 12.3 0 15.1s.7 5.4 1.9 7.8l3.7-2.9z"/>
-            <path fill="#34A853" d="M12 23.5c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3 0-5.5-2.3-6.4-5.2L1.9 16.5C3.7 20.2 7.5 23.5 12 23.5z"/>
-          </svg>
-          <span>Probar 15 Días Gratis con Google</span>
+  <!-- ============================================== -->
+  <!-- HERO SPLIT-SCREEN + MOCKUP DEMOSTRATIVO        -->
+  <!-- ============================================== -->
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pt-2">
+    <!-- Copy & CTAs -->
+    <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>App Móvil & PC • 15 Días Gratis sin Tarjeta</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-theme-primary leading-[1.1]">
+        Deja de perder dinero sin saber <span class="text-emerald-400">en qué se fue.</span>
+      </h1>
+
+      <p class="text-sm sm:text-base text-theme-secondary leading-relaxed max-w-xl mx-auto lg:mx-0">
+        Háblale, escríbele o súbele una foto de tu factura a <strong>FinanzasAI</strong>. En 3 segundos actualiza tu <strong>Disponible en Mano HOY</strong> en USD y Bolívares (tasa BCV en vivo), ordena tus compromisos de pago y exporta a <strong>Google Sheets, Excel y PDF</strong>.
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center lg:justify-start justify-center gap-3 pt-1">
+        <a href="#quiz" class="w-full sm:w-auto py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-600 hover:to-teal-500 text-slate-950 font-black text-sm shadow-xl shadow-emerald-500/25 transition active:scale-95 text-center">
+          ⚡ Personalizar mi App (20 seg)
+        </a>
+
+        <% if google_oauth_enabled? %>
+          <%= button_to user_google_oauth2_omniauth_authorize_path, method: :post, data: { turbo: false }, class: "w-full sm:w-auto flex items-center justify-center gap-2.5 bg-white hover:bg-slate-100 text-slate-900 font-bold py-3.5 px-5 rounded-2xl shadow-lg transition active:scale-95 cursor-pointer text-sm" do %>
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+              <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.5 1 3.7 3.6 1.9 7.3l3.7 2.9C6.5 7.3 9 5 12 5z"/>
+              <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.3H12v4.6h6.5c-.3 1.5-1.1 2.8-2.4 3.7l3.7 2.9c2.2-2 3.7-5 3.7-8.9z"/>
+              <path fill="#FBBC05" d="M5.6 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.9 7.3C.7 9.7 0 12.3 0 15.1s.7 5.4 1.9 7.8l3.7-2.9z"/>
+              <path fill="#34A853" d="M12 23.5c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3 0-5.5-2.3-6.4-5.2L1.9 16.5C3.7 20.2 7.5 23.5 12 23.5z"/>
+            </svg>
+            <span>Entrar con Google</span>
+          <% end %>
+        <% else %>
+          <%= link_to "Crear Cuenta Gratis", new_user_registration_path, class: "w-full sm:w-auto py-3.5 px-6 rounded-2xl bg-theme-card border border-theme hover:border-emerald-500/40 text-theme-primary font-bold text-sm transition text-center" %>
         <% end %>
-      <% end %>
+      </div>
 
-      <%= link_to "Probar 15 Días Gratis", new_user_registration_path, class: "w-full sm:w-auto py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 font-black text-sm shadow-xl shadow-emerald-500/20 transition active:scale-95 text-center" %>
-
-      <%= link_to "Ver Planes y Precios", pricing_path, class: "w-full sm:w-auto py-3.5 px-6 rounded-2xl bg-theme-card border border-theme hover:border-emerald-500/40 text-theme-primary font-bold text-sm transition text-center" %>
+      <div class="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-[11px] text-theme-secondary pt-1">
+        <span>✓ Instalable en iPhone y Android</span>
+        <span>✓ Tasa hoy: <strong class="text-emerald-400 font-mono">1 USD = <%= @rate %> Bs</strong></span>
+        <span>✓ Sin fórmulas complicadas</span>
+      </div>
     </div>
 
-    <div class="text-xs text-theme-secondary">
-      ¿Ya tienes cuenta?
-      <%= link_to "Inicia sesión aquí", new_user_session_path, class: "text-emerald-400 font-semibold hover:underline" %>
+    <!-- Mockup Interactivo Realista de la App -->
+    <div id="demo" class="lg:col-span-6">
+      <div class="relative bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-2xl space-y-4 overflow-hidden">
+        <div class="absolute -right-14 -top-14 w-44 h-44 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+        <!-- Barra superior simulada -->
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-xs font-bold text-white">Vista Real • Espacio Personal</span>
+          </div>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            1 USD = <%= @rate %> Bs
+          </span>
+        </div>
+
+        <!-- 2 Mini KPIs simulados -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-slate-950/80 border border-emerald-500/30 rounded-2xl p-3.5">
+            <div class="text-[10px] text-slate-400 font-semibold">Disponible en Mano HOY</div>
+            <div class="text-xl font-black font-mono text-white mt-0.5">$142.50</div>
+            <div class="text-[10px] font-mono text-emerald-400">≈ <%= number_to_currency(142.5 * @rate, unit: "Bs ", precision: 0) %></div>
+            <div class="text-[9px] text-amber-400 mt-1">⏳ Próx. cobro: $100 el día 30</div>
+          </div>
+
+          <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5">
+            <div class="text-[10px] text-slate-400 font-semibold">Gasto Diario Sugerido</div>
+            <div class="text-xl font-black font-mono text-emerald-400 mt-0.5">$14.25<span class="text-[10px] text-slate-400 font-normal">/día</span></div>
+            <div class="text-[10px] text-slate-400 mt-1">Para llegar en positivo a tu próxima quincena</div>
+          </div>
+        </div>
+
+        <!-- Simulación de Chat Gemini en acción -->
+        <div class="bg-slate-950/70 border border-slate-800/90 rounded-2xl p-3.5 space-y-2.5">
+          <div class="text-[10px] font-mono uppercase text-slate-400 flex items-center justify-between">
+            <span>🤖 Copiloto Gemini en Vivo</span>
+            <span class="text-emerald-400">Voz • Texto • Fotos</span>
+          </div>
+
+          <div class="flex justify-end">
+            <div class="bg-emerald-500 text-slate-950 font-semibold text-xs px-3.5 py-2 rounded-2xl rounded-br-none max-w-[85%]">
+              "Gasté 15$ en almuerzo y 200 bs en taxi"
+            </div>
+          </div>
+
+          <div class="flex justify-start">
+            <div class="bg-slate-800 text-slate-100 text-[11px] px-3.5 py-2.5 rounded-2xl rounded-bl-none border border-slate-700 max-w-[92%] space-y-1">
+              <div class="font-bold text-emerald-400">✅ ¡Registrado al instante!</div>
+              <div>• <strong>-$15.00 USD</strong> en Almuerzo (🍔 Comida)</div>
+              <div>• <strong>-200 Bs</strong> en Taxi (🚗 Transporte)</div>
+              <div class="text-[10px] text-slate-400 pt-0.5">✓ Balance actualizado • ✓ Listo en Google Sheets</div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- 3 Value Props -->
-  <section class="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-5xl mx-auto">
-    <div class="bg-theme-card border border-theme rounded-3xl p-6 space-y-2">
-      <div class="text-xs font-mono uppercase tracking-wider text-emerald-400 font-bold">01 • Asistente IA</div>
-      <h3 class="text-sm font-bold text-theme-primary">Registro en segundos</h3>
-      <p class="text-xs text-theme-secondary leading-relaxed">
-        Escribe o dicta <em>"Gasté $15 en almuerzo y 200 Bs en taxi"</em>. El sistema extrae montos, monedas y categorías al instante.
-      </p>
+  <!-- ============================================== -->
+  <!-- COMPARATIVA: SIN FINANZASAI vs CON FINANZASAI  -->
+  <!-- ============================================== -->
+  <section id="comparativa" class="space-y-6">
+    <div class="text-center max-w-2xl mx-auto">
+      <span class="text-[11px] font-mono uppercase font-bold text-emerald-400 tracking-wider">El Antes y el Después</span>
+      <h2 class="text-2xl sm:text-3xl font-black text-theme-primary tracking-tight mt-1">
+        Cómo cambia tu mes al usar FinanzasAI
+      </h2>
     </div>
 
-    <div class="bg-theme-card border border-theme rounded-3xl p-6 space-y-2">
-      <div class="text-xs font-mono uppercase tracking-wider text-emerald-400 font-bold">02 • Documentos</div>
-      <h3 class="text-sm font-bold text-theme-primary">Facturas, cheques y PDFs</h3>
-      <p class="text-xs text-theme-secondary leading-relaxed">
-        Sube la foto o PDF de tu factura, cheque o comprobante. La IA lee el total, identifica el comercio y guarda el respaldo en el movimiento.
-      </p>
-    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <!-- Sin usarla -->
+      <div class="bg-rose-500/[0.04] border border-rose-500/25 rounded-3xl p-6 space-y-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center font-black text-sm">✕</span>
+          <div>
+            <h3 class="text-base font-black text-theme-primary">Sin FinanzasAI</h3>
+            <p class="text-[11px] text-rose-300/80">El caos clásico del día a día</p>
+          </div>
+        </div>
 
-    <div class="bg-theme-card border border-theme rounded-3xl p-6 space-y-2">
-      <div class="text-xs font-mono uppercase tracking-wider text-emerald-400 font-bold">03 • Control Real</div>
-      <h3 class="text-sm font-bold text-theme-primary">Sueldo base y doble moneda</h3>
-      <p class="text-xs text-theme-secondary leading-relaxed">
-        Tasa oficial actualizada automáticamente, vista en USD y Bs, compromisos pendientes y cálculo de tu dinero libre real.
-      </p>
+        <ul class="space-y-3 text-xs text-theme-secondary">
+          <li class="flex items-start gap-2.5">
+            <span class="text-rose-400 font-bold mt-0.5">✕</span>
+            <span><strong>Notas perdidas y Excel abandonado:</strong> te da pereza abrir celdas en el teléfono y dejas de anotar al tercer día.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="text-rose-400 font-bold mt-0.5">✕</span>
+            <span><strong>Sensación de dinero invisible:</strong> llega el día 20 y no sabes en qué se fueron $200 ni cuánto te queda hasta la próxima quincena.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="text-rose-400 font-bold mt-0.5">✕</span>
+            <span><strong>Cuentas manuales con el dólar:</strong> cada compra en Bolívares te obliga a sacar calculadora buscando la tasa del día.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="text-rose-400 font-bold mt-0.5">✕</span>
+            <span><strong>Estrés por deudas y pagos fijos:</strong> pagas sin orden y te quedas sin efectivo para lo básico.</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Usándola -->
+      <div class="bg-emerald-500/[0.05] border-2 border-emerald-500/40 rounded-3xl p-6 space-y-4 shadow-xl shadow-emerald-500/5">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center font-black text-sm">✓</span>
+          <div>
+            <h3 class="text-base font-black text-theme-primary">Con FinanzasAI</h3>
+            <p class="text-[11px] text-emerald-400">Control real en 3 segundos al día</p>
+          </div>
+        </div>
+
+        <ul class="space-y-3 text-xs text-theme-primary">
+          <li class="flex items-start gap-2.5">
+            <span class="text-emerald-400 font-bold mt-0.5">✓</span>
+            <span><strong>Cero fricción con IA:</strong> dictas por voz, escribes natural o subes la foto de la factura/capture y se guarda categorizado al instante.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="text-emerald-400 font-bold mt-0.5">✓</span>
+            <span><strong>Sueldo por fechas y Disponible HOY:</strong> sabes exactamente cuánto tienes en mano hoy y cuánto puedes gastar por día hasta tu próximo cobro.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="text-emerald-400 font-bold mt-0.5">✓</span>
+            <span><strong>Doble moneda automática:</strong> tasa oficial actualizada sola con equivalentes USD ⇄ Bs en cada movimiento y reporte.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="text-emerald-400 font-bold mt-0.5">✓</span>
+            <span><strong>Plan matemático de compromisos + Google Sheets:</strong> sabes qué pagar primero, qué esperar y tienes tu hoja lista para imprimir.</span>
+          </li>
+        </ul>
+      </div>
     </div>
   </section>
 
-  <!-- Legal Footer -->
-  <footer class="text-center text-xs text-theme-secondary pt-6 border-t border-theme flex flex-wrap items-center justify-center gap-4">
+  <!-- ============================================== -->
+  <!-- QUIZ INTERACTIVO INICIAL (Estilo App Top)      -->
+  <!-- ============================================== -->
+  <section id="quiz" class="max-w-3xl mx-auto" data-controller="landing-quiz">
+    <div class="bg-theme-card border border-emerald-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span data-landing-quiz-target="stepLabel" class="font-mono font-bold text-emerald-400 uppercase tracking-wider">Pregunta 1 de 3</span>
+          <span class="text-[11px] text-theme-secondary">Configura tu app antes de entrar</span>
+        </div>
+        <div class="w-full bg-theme-sub h-1.5 rounded-full overflow-hidden">
+          <div data-landing-quiz-target="progress" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300" style="width: 33%;"></div>
+        </div>
+      </div>
+
+      <!-- Pregunta 1 -->
+      <div data-landing-quiz-target="step1" class="space-y-4">
+        <h2 class="text-lg sm:text-xl font-black text-theme-primary">
+          ¿Qué es lo primero que quieres lograr con FinanzasAI?
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" data-action="click->landing-quiz#selectGoal" data-value="salary" class="text-left p-4 rounded-2xl bg-theme-sub border border-theme hover:border-emerald-500 transition group cursor-pointer">
+            <div class="text-xl mb-1">💵</div>
+            <div class="text-xs font-bold text-theme-primary group-hover:text-emerald-400">Organizar mi sueldo y quincenas</div>
+            <div class="text-[11px] text-theme-secondary mt-0.5">Saber cuánto puedo gastar hoy sin quedarme en cero.</div>
+          </button>
+
+          <button type="button" data-action="click->landing-quiz#selectGoal" data-value="debts" class="text-left p-4 rounded-2xl bg-theme-sub border border-theme hover:border-emerald-500 transition group cursor-pointer">
+            <div class="text-xl mb-1">🤝</div>
+            <div class="text-xs font-bold text-theme-primary group-hover:text-emerald-400">Salir de compromisos y deudas</div>
+            <div class="text-[11px] text-theme-secondary mt-0.5">Tener un plan matemático de qué pagar primero.</div>
+          </button>
+
+          <button type="button" data-action="click->landing-quiz#selectGoal" data-value="business" class="text-left p-4 rounded-2xl bg-theme-sub border border-theme hover:border-emerald-500 transition group cursor-pointer">
+            <div class="text-xl mb-1">🏪</div>
+            <div class="text-xs font-bold text-theme-primary group-hover:text-emerald-400">Controlar mi negocio aparte</div>
+            <div class="text-[11px] text-theme-secondary mt-0.5">Separar gastos personales de mi emprendimiento.</div>
+          </button>
+
+          <button type="button" data-action="click->landing-quiz#selectGoal" data-value="sheets" class="text-left p-4 rounded-2xl bg-theme-sub border border-theme hover:border-emerald-500 transition group cursor-pointer">
+            <div class="text-xl mb-1">📊</div>
+            <div class="text-xs font-bold text-theme-primary group-hover:text-emerald-400">Tener todo en Google Sheets / Excel</div>
+            <div class="text-[11px] text-theme-secondary mt-0.5">Sin tener que llenar celdas a mano desde el teléfono.</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pregunta 2 -->
+      <div data-landing-quiz-target="step2" class="hidden space-y-4">
+        <h2 class="text-lg sm:text-xl font-black text-theme-primary">
+          ¿Cómo recibes tus ingresos normalmente?
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button type="button" data-action="click->landing-quiz#selectIncome" data-value="installments" class="text-left p-4 rounded-2xl bg-theme-sub border border-theme hover:border-emerald-500 transition cursor-pointer">
+            <div class="text-xl mb-1">✂️</div>
+            <div class="text-xs font-bold text-theme-primary">En quincenas o partes</div>
+            <div class="text-[11px] text-theme-secondary mt-0.5">Ej. día 15/16 y día 30.</div>
+          </button>
+
+          <button type="button" data-action="click->landing-quiz#selectIncome" data-value="single" class="text-left p-4 rounded-2xl bg-theme-sub border border-theme hover:border-emerald-500 transition cursor-pointer">
+            <div class="text-xl mb-1">📅</div>
+            <div class="text-xs font-bold text-theme-primary">1 pago fijo al mes</div>
+            <div class="text-[11px] text-theme-secondary mt-0.5">Todo junto a inicio de mes.</div>
+          </button>
+
+          <button type="button" data-action="click->landing-quiz#selectIncome" data-value="variable" class="text-left p-4 rounded-2xl bg-theme-sub border border-theme hover:border-emerald-500 transition cursor-pointer">
+            <div class="text-xl mb-1">⚡</div>
+            <div class="text-xs font-bold text-theme-primary">Ingresos variables</div>
+            <div class="text-[11px] text-theme-secondary mt-0.5">Ventas, clientes o freelance.</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pregunta 3 -->
+      <div data-landing-quiz-target="step3" class="hidden space-y-4">
+        <h2 class="text-lg sm:text-xl font-black text-theme-primary">
+          ¿Qué moneda base prefieres para tus balances?
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button type="button" data-action="click->landing-quiz#selectCurrency" data-value="USD" class="text-left p-4 rounded-2xl bg-theme-sub border border-theme hover:border-emerald-500 transition cursor-pointer">
+            <div class="text-xl mb-1">🇺🇸 / 🇻🇪</div>
+            <div class="text-xs font-bold text-theme-primary">Dólares (USD + Bs)</div>
+            <div class="text-[11px] text-theme-secondary mt-0.5">Con tasa BCV automática.</div>
+          </button>
+
+          <button type="button" data-action="click->landing-quiz#selectCurrency" data-value="VES" class="text-left p-4 rounded-2xl bg-theme-sub border border-theme hover:border-emerald-500 transition cursor-pointer">
+            <div class="text-xl mb-1">🇻🇪</div>
+            <div class="text-xs font-bold text-theme-primary">Bolívares (VES)</div>
+            <div class="text-[11px] text-theme-secondary mt-0.5">Con equivalente en USD.</div>
+          </button>
+
+          <button type="button" data-action="click->landing-quiz#selectCurrency" data-value="EUR" class="text-left p-4 rounded-2xl bg-theme-sub border border-theme hover:border-emerald-500 transition cursor-pointer">
+            <div class="text-xl mb-1">🇪🇺</div>
+            <div class="text-xs font-bold text-theme-primary">Euros (EUR)</div>
+            <div class="text-[11px] text-theme-secondary mt-0.5">Control multimoneda.</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Resultado Personalizado -->
+      <div data-landing-quiz-target="result" class="hidden space-y-5">
+        <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-5 space-y-3">
+          <div class="text-xs font-mono font-bold uppercase text-emerald-400">✓ Espacio Personalizado Listo</div>
+          <h3 data-landing-quiz-target="resultTitle" class="text-lg font-black text-theme-primary"></h3>
+          <p data-landing-quiz-target="resultSummary" class="text-xs text-theme-secondary leading-relaxed"></p>
+          <div data-landing-quiz-target="resultBadges" class="flex flex-wrap gap-2 pt-1"></div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center gap-3">
+          <%= link_to "🚀 Crear mi espacio gratis (15 días)", new_user_registration_path, class: "w-full sm:flex-1 py-3.5 px-6 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-sm text-center shadow-lg transition" %>
+          <button type="button" data-action="click->landing-quiz#restart" class="text-xs text-theme-secondary hover:text-theme-primary underline cursor-pointer px-3 py-2">
+            Cambiar respuestas
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================== -->
+  <!-- 6 FUNCIONES REALES DE LA APP                   -->
+  <!-- ============================================== -->
+  <section id="funciones" class="space-y-6">
+    <div class="text-center max-w-2xl mx-auto">
+      <span class="text-[11px] font-mono uppercase font-bold text-emerald-400 tracking-wider">Todo en un Solo Lugar</span>
+      <h2 class="text-2xl sm:text-3xl font-black text-theme-primary tracking-tight mt-1">
+        Diseñada para usarse todos los días
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="bg-theme-card border border-theme rounded-3xl p-5 space-y-2">
+        <div class="text-2xl">🤖</div>
+        <h3 class="text-sm font-bold text-theme-primary">Chat Gemini (Voz, Texto y Fotos)</h3>
+        <p class="text-xs text-theme-secondary leading-relaxed">Dicta gastos múltiples, sube fotos de facturas/captures o pregúntale cómo vas con tu presupuesto.</p>
+      </div>
+
+      <div class="bg-theme-card border border-theme rounded-3xl p-5 space-y-2">
+        <div class="text-2xl">✂️</div>
+        <h3 class="text-sm font-bold text-theme-primary">Sueldo por Fechas de Cobro</h3>
+        <p class="text-xs text-theme-secondary leading-relaxed">Divide tu sueldo en quincenas o bonos (día 15, 16, 30) para saber tu Disponible en Mano HOY.</p>
+      </div>
+
+      <div class="bg-theme-card border border-theme rounded-3xl p-5 space-y-2">
+        <div class="text-2xl">🤝</div>
+        <h3 class="text-sm font-bold text-theme-primary">Planificador de Compromisos</h3>
+        <p class="text-xs text-theme-secondary leading-relaxed">Ordena matemáticamente qué pagar primero, cuánto abonar hoy y qué esperar al próximo cobro.</p>
+      </div>
+
+      <div class="bg-theme-card border border-theme rounded-3xl p-5 space-y-2">
+        <div class="text-2xl">📊</div>
+        <h3 class="text-sm font-bold text-theme-primary">Google Sheets, Excel y PDF</h3>
+        <p class="text-xs text-theme-secondary leading-relaxed">Sincronización en vivo con Google Drive, descarga directa a Excel (.csv) y estado de cuenta imprimible.</p>
+      </div>
+
+      <div class="bg-theme-card border border-theme rounded-3xl p-5 space-y-2">
+        <div class="text-2xl">🔔</div>
+        <h3 class="text-sm font-bold text-theme-primary">Recordatorios con Sonido</h3>
+        <p class="text-xs text-theme-secondary leading-relaxed">Avisos automáticos cuando vence un compromiso, un gasto fijo o el día que te cae tu pago.</p>
+      </div>
+
+      <div class="bg-theme-card border border-theme rounded-3xl p-5 space-y-2">
+        <div class="text-2xl">📱</div>
+        <h3 class="text-sm font-bold text-theme-primary">App Móvil + Escritorio Pro</h3>
+        <p class="text-xs text-theme-secondary leading-relaxed">4 temas visuales, tutorial guiado paso a paso y diseño adaptado tanto a tu teléfono como a tu PC.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================== -->
+  <!-- CTA FINAL + FOOTER LEGAL                       -->
+  <!-- ============================================== -->
+  <section class="bg-gradient-to-br from-emerald-500/15 via-slate-900 to-slate-900 border border-emerald-500/30 rounded-3xl p-8 text-center space-y-4">
+    <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight">
+      Toma el control de tu dinero hoy mismo
+    </h2>
+    <p class="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto">
+      Prueba todas las funciones durante <strong>15 días gratis</strong> y comprueba lo fácil que es llevar tus finanzas sin estrés.
+    </p>
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+      <%= link_to "Comenzar 15 Días Gratis", new_user_registration_path, class: "w-full sm:w-auto py-3.5 px-7 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-sm shadow-xl transition" %>
+      <%= link_to "Ver Planes y Precios", pricing_path, class: "w-full sm:w-auto py-3.5 px-7 rounded-2xl bg-slate-900 border border-slate-700 hover:border-emerald-500/50 text-white font-bold text-sm transition" %>
+    </div>
+  </section>
+
+  <footer class="text-center text-xs text-theme-secondary pt-6 border-t border-theme flex flex-wrap items-center justify-center gap-5">
     <span>© <%= Time.current.year %> FinanzasAI</span>
     <%= link_to "Política de Privacidad", privacy_path, class: "hover:text-theme-primary underline" %>
     <%= link_to "Términos de Servicio", terms_path, class: "hover:text-theme-primary underline" %>
     <%= link_to "Planes", pricing_path, class: "hover:text-theme-primary underline" %>
+    <%= link_to "Soporte WhatsApp", support_whatsapp_url, target: "_blank", rel: "noopener", class: "hover:text-emerald-400 underline" %>
   </footer>
 </div>

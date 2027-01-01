@@ -15,6 +15,7 @@ Rails.application.routes.draw do
 
   # Public pages (Landing, Pricing & Legal for Google OAuth verification)
   get "welcome", to: "pages#landing", as: :landing
+  post "onboarding_preferences", to: "pages#save_preferences", as: :onboarding_preferences
   get "privacy", to: "pages#privacy", as: :privacy
   get "terms",   to: "pages#terms",   as: :terms
   get "pricing", to: "pricing#index", as: :pricing
