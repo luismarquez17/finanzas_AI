@@ -12,9 +12,9 @@
     </div>
 
     <div class="hidden md:flex items-center gap-6 text-xs font-semibold text-theme-secondary">
-      <a href="#comparativa" class="hover:text-theme-primary transition">Sin vs. Con la App</a>
-      <a href="#quiz" class="hover:text-theme-primary transition">Personalizar</a>
-      <a href="#funciones" class="hover:text-theme-primary transition">Funciones</a>
+      <a href="#comparativa" data-turbo="false" onclick="event.preventDefault(); document.getElementById('comparativa')?.scrollIntoView({ behavior: 'smooth', block: 'start' });" class="hover:text-theme-primary transition cursor-pointer">Sin vs. Con la App</a>
+      <a href="#quiz" data-turbo="false" onclick="event.preventDefault(); document.getElementById('quiz')?.scrollIntoView({ behavior: 'smooth', block: 'start' });" class="hover:text-theme-primary transition cursor-pointer">Personalizar</a>
+      <a href="#funciones" data-turbo="false" onclick="event.preventDefault(); document.getElementById('funciones')?.scrollIntoView({ behavior: 'smooth', block: 'start' });" class="hover:text-theme-primary transition cursor-pointer">Funciones</a>
       <%= link_to "Planes", pricing_path, class: "hover:text-theme-primary transition" %>
     </div>
 
@@ -44,7 +44,7 @@
       </p>
 
       <div class="flex flex-col sm:flex-row items-center lg:justify-start justify-center gap-3 pt-1">
-        <a href="#quiz" class="w-full sm:w-auto py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-600 hover:to-teal-500 text-slate-950 font-black text-sm shadow-xl shadow-emerald-500/25 transition active:scale-95 text-center">
+        <a href="#quiz" data-turbo="false" onclick="event.preventDefault(); document.getElementById('quiz')?.scrollIntoView({ behavior: 'smooth', block: 'start' });" class="w-full sm:w-auto py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-600 hover:to-teal-500 text-slate-950 font-black text-sm shadow-xl shadow-emerald-500/25 transition active:scale-95 text-center cursor-pointer">
           ⚡ Personalizar mi App (20 seg)
         </a>
 
