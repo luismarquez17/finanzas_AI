@@ -26,7 +26,7 @@ class RecurringExpensesControllerTest < ActionDispatch::IntegrationTest
         day_of_month: 5
       }
     }
-    assert_redirected_to recurring_expenses_path
+    assert_redirected_to recurring_expenses_path(frequency: "monthly")
     item = @workspace.recurring_expenses.last
     assert_not item.applied_this_month?
 

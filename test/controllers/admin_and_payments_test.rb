@@ -29,7 +29,7 @@ class AdminAndPaymentsTest < ActionDispatch::IntegrationTest
     sign_in @customer
     post payment_reports_url, params: {
       payment_report: {
-        plan_tier: "lifetime",
+        plan_tier: "pro",
         payment_method: "pagomovil",
         currency: "VES",
         amount_paid: 4800.0,
@@ -48,7 +48,7 @@ class AdminAndPaymentsTest < ActionDispatch::IntegrationTest
     patch approve_admin_payment_report_url(report)
     assert_redirected_to admin_root_path
     assert report.reload.approved?
-    assert @customer.reload.lifetime?
+    assert @customer.reload.pro?
   end
 
   test "admin updates payment settings for pagomovil and binance" do
