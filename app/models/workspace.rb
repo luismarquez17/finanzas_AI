@@ -68,9 +68,24 @@ class Workspace < ApplicationRecord
   end
 
   def cash_available_now(month = Date.current)
-    return salary_remaining(month) unless segmented_salary?
+    end_of_period = month.end_of_month.end_of_day
 
-    salary_received_so_far(month) + total_income(month) - total_expense(month)
+    if segmented_salary?
+      carryover = if created_at < month.beginning_of_month.beginning_of_day
+                    prev_month = month - 1.month
+                    prev_in = salary_received_so_far(prev_month) + total_income(prev_month) - total_expense(prev_month)
+                    [prev_in, 0.0].max
+                  else
+                    0.0
+                  end
+      return (carryover + salary_received_so_far(month) + total_income(month) - total_expense(month)).round(2)
+    end
+
+    return (monthly_salary - total_expense(month)).round(2) if monthly_salary.positive?
+
+    cumulative_income = transactions.where("occurred_at <= ?", end_of_period).income.sum(:amount_in_base_currency)
+    cumulative_expense = transactions.where("occurred_at <= ?", end_of_period).expense.sum(:amount_in_base_currency)
+    [(cumulative_income - cumulative_expense).round(2), 0.0].max
   end
 
   def daily_spend_allowance(month = Date.current)
