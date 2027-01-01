@@ -5,12 +5,18 @@
       <div class="text-[11px] font-mono uppercase font-bold text-theme-secondary flex items-center gap-2">
         <span>Reporte Financiero Mensual</span>
         <span>•</span>
-        <span class="text-theme-accent"><%= l(@month, format: "%B %Y").capitalize %></span>
+        <div class="inline-flex items-center gap-1.5 bg-theme-sub px-2 py-0.5 rounded-lg border border-theme">
+          <%= link_to "‹", reports_path(month: @prev_month), class: "hover:text-theme-primary px-1", title: "Mes anterior" %>
+          <span class="text-theme-accent"><%= l(@month, format: "%B %Y").capitalize %></span>
+          <%= link_to "›", reports_path(month: @next_month), class: "hover:text-theme-primary px-1", title: "Mes siguiente" %>
+        </div>
       </div>
       <h1 class="text-xl sm:text-2xl font-black text-theme-primary tracking-tight mt-0.5">
         Estado de Cuenta • <%= @workspace.name %>
       </h1>
-      <p class="text-xs text-theme-secondary mt-1">Imprime en PDF, descarga en Excel (.csv) o sincroniza con Google Sheets</p>
+      <p class="text-xs text-theme-secondary mt-1">
+        <%= google_oauth_enabled? ? "Imprime en PDF, descarga en Excel (.csv) o sincroniza con Google Sheets" : "Imprime en PDF o descarga tu estado de cuenta en Excel (.csv)" %>
+      </p>
     </div>
 
     <div id="reports-export-actions" class="flex items-center gap-2 flex-wrap">
@@ -28,6 +34,7 @@
     </div>
   </div>
 
+  <% if google_oauth_enabled? || @workspace.google_sheet_id.present? %>
   <!-- Google Sheets Sync Banner (No-print) -->
   <div id="sheets-sync-banner" class="bg-gradient-to-r from-emerald-500/10 via-teal-500/5 to-transparent border border-emerald-500/20 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
     <div class="flex items-center gap-3">
@@ -35,7 +42,7 @@
         📊
       </div>
       <div>
-        <h4 class="text-xs font-bold text-white flex items-center gap-2">
+        <h4 class="text-xs font-bold text-theme-primary flex items-center gap-2">
           <span>Sincronización con Google Sheets</span>
           <% if @workspace.google_sheet_id.present? %>
             <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-mono">✓ Conectado</span>
@@ -82,6 +89,7 @@
       <% end %>
     </div>
   </div>
+  <% end %>
 
   <!-- Printable Header (Visible when printed) -->
   <div class="hidden print-only mb-6">

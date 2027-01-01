@@ -1,15 +1,31 @@
 # frozen_string_literal: true
 
 class AiChatsController < ApplicationController
+  PRO_DAILY_AI_LIMIT = ENV.fetch("PRO_DAILY_AI_LIMIT", 60).to_i
+
   def create
     unless current_user.can_use_ai?
       render json: {
-        reply: "⚡ Alcanzaste el límite de #{User::FREE_AI_LIMIT} mensajes gratis con Gemini IA durante tu prueba.\n\nPuedes seguir registrando gastos manualmente ilimitadamente, o activar el Plan Pro Mensual (/pricing) para usar IA ilimitada + Google Sheets automático.",
+        reply: "⚡ Alcanzaste el límite de #{User::FREE_AI_LIMIT} mensajes gratis con Gemini IA durante tu prueba.\n\nPuedes seguir registrando gastos manualmente ilimitadamente, o activar el Plan Pro Mensual (/pricing) para usar IA activa todos los días.",
         intent: "upgrade_required",
         created_count: 0,
         upgrade_url: pricing_path
       }, status: :ok
       return
+    end
+
+    if current_user.paid_plan? && !current_user.super_admin?
+      daily_key = "ai_daily_usage:#{current_user.id}:#{Date.current}"
+      daily_used = Rails.cache.read(daily_key).to_i
+      if daily_used >= PRO_DAILY_AI_LIMIT
+        render json: {
+          reply: "🛡️ Alcanzaste el límite diario de uso justo (#{PRO_DAILY_AI_LIMIT} consultas/documentos hoy). Mañana se reinicia automáticamente.",
+          intent: "chat",
+          created_count: 0
+        }, status: :ok
+        return
+      end
+      Rails.cache.write(daily_key, daily_used + 1, expires_in: 24.hours)
     end
 
     workspace = current_workspace

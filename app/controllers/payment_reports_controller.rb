@@ -3,6 +3,7 @@
 class PaymentReportsController < ApplicationController
   def create
     @report = current_user.payment_reports.build(report_params)
+    @report.plan_tier = :pro unless @report.pro? || @report.extra_workspace?
 
     if params.dig(:payment_report, :receipt_file).present?
       file = params[:payment_report][:receipt_file]

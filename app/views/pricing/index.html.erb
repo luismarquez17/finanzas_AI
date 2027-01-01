@@ -39,10 +39,13 @@
         <p class="text-xs text-theme-secondary mt-2">Todo el poder de la IA y automatización para tus finanzas personales o negocio.</p>
 
         <ul class="mt-5 space-y-2.5 text-xs text-theme-primary">
-          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> <strong>Gemini IA ilimitado</strong> (Voz, Texto y Recibos)</li>
-          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> <strong>Sincronización en vivo con Google Sheets</strong></li>
+          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> <strong>Gemini IA siempre activa</strong> (Facturas, Cheques, PDFs y Voz)</li>
+          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> <strong>Respaldo de foto/comprobante</strong> en cada movimiento</li>
+          <% if google_oauth_enabled? %>
+            <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> <strong>Sincronización en vivo con Google Sheets</strong></li>
+          <% end %>
           <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> 1 espacio incluido (+$<%= @setting.extra_workspace_price_usd.to_i %> USD por espacio extra)</li>
-          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Análisis predictivo y alertas Gemini</li>
+          <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Planificador de compromisos, gastos fijos y ahorro real</li>
           <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Descarga Excel (.csv) e Impresión PDF</li>
         </ul>
       </div>

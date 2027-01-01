@@ -3,15 +3,15 @@
   <section class="text-center max-w-3xl mx-auto space-y-6 pt-4">
     <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
       <img src="/icon.png" alt="FinanzasAI" class="w-4 h-4 rounded object-cover">
-      <span>App Móvil + Google Sheets Automático + Gemini IA</span>
+      <span><%= google_oauth_enabled? ? "App Móvil + Google Sheets Automático + Gemini IA" : "App Móvil + Lectura IA de Facturas + Doble Moneda USD/Bs" %></span>
     </div>
 
     <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-theme-primary leading-tight">
-      Olvídate de llenar celdas en Excel desde el teléfono.
+      Controla tu dinero en segundos con solo subir una foto o escribir.
     </h1>
 
     <p class="text-sm sm:text-base text-theme-secondary max-w-2xl mx-auto leading-relaxed">
-      Dile a <strong>FinanzasAI</strong> lo que gastaste por voz, texto o foto. La app calcula tu sueldo restante en tiempo real, convierte <strong>USD y Bolívares</strong> con la tasa del día y guarda todo automáticamente en tu propio <strong>Google Sheets</strong>.
+      Dile a <strong>FinanzasAI</strong> lo que gastaste por voz, texto o foto de tu factura, cheque o capture. La app calcula tu dinero libre real en tiempo real, convierte <strong>USD y Bolívares</strong> con la tasa del día y exporta a <strong>Excel y PDF</strong>.
     </p>
 
     <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
@@ -49,10 +49,10 @@
     </div>
 
     <div class="bg-theme-card border border-theme rounded-3xl p-6 space-y-2">
-      <div class="text-2xl">📊</div>
-      <h3 class="text-sm font-bold text-theme-primary">Conectado a tu Google Sheets</h3>
+      <div class="text-2xl">📸</div>
+      <h3 class="text-sm font-bold text-theme-primary">Facturas, Cheques y PDFs con IA</h3>
       <p class="text-xs text-theme-secondary leading-relaxed">
-        Cada gasto se envía automáticamente a una hoja de cálculo en tu Google Drive, además de poder descargar Excel (.csv) o imprimir en PDF.
+        Sube la foto o PDF de tu factura, cheque o capture de Pago Móvil. La IA extrae monto, comercio y guarda el comprobante en el movimiento.
       </p>
     </div>
 

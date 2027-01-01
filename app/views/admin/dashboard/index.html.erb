@@ -26,14 +26,14 @@
       <div class="text-[11px] text-theme-secondary mb-1">Total Clientes</div>
       <div class="text-2xl font-black font-mono text-theme-primary"><%= @total_users %></div>
       <div class="text-[10px] text-theme-secondary mt-1">
-        Free: <%= @free_users %> • Lifetime: <strong class="text-emerald-400"><%= @lifetime_users %></strong> • Pro: <strong class="text-amber-400"><%= @pro_users %></strong>
+        Prueba: <%= @free_users %> • Pro Mensual: <strong class="text-emerald-400"><%= @pro_users %></strong>
       </div>
     </div>
 
     <div class="bg-theme-card border border-emerald-500/30 rounded-2xl p-4">
       <div class="text-[11px] text-theme-secondary mb-1">Ingresos Estimados</div>
       <div class="text-2xl font-black font-mono text-emerald-400">$<%= number_to_currency(@estimated_revenue, unit: "", precision: 2) %></div>
-      <div class="text-[10px] text-theme-secondary mt-1">Según planes Lifetime & Pro activos</div>
+      <div class="text-[10px] text-theme-secondary mt-1">Ingresos mensuales estimados (Pro activos)</div>
     </div>
 
     <div class="bg-theme-card border border-theme rounded-2xl p-4">

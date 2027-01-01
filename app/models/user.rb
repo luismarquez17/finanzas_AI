@@ -15,14 +15,14 @@ class User < ApplicationRecord
   after_create :provision_default_workspace
 
   DEFAULT_CATEGORIES = [
-    { name: "Comida",     icon: "🍔", color: "#EF4444", monthly_budget: 300.0 },
-    { name: "Transporte", icon: "🚗", color: "#F59E0B", monthly_budget: 100.0 },
-    { name: "Hogar",      icon: "🏠", color: "#3B82F6", monthly_budget: 400.0 },
-    { name: "Salud",      icon: "💊", color: "#10B981", monthly_budget: 80.0 },
-    { name: "Ocio",       icon: "🎬", color: "#8B5CF6", monthly_budget: 100.0 },
-    { name: "Servicios",  icon: "💡", color: "#06B6D4", monthly_budget: 120.0 },
-    { name: "Compras",    icon: "🛍️", color: "#EC4899", monthly_budget: 150.0 },
-    { name: "Otros",      icon: "📦", color: "#6B7280", monthly_budget: 50.0 }
+    { name: "Comida",     icon: "🍔", color: "#EF4444", monthly_budget: 0.0 },
+    { name: "Transporte", icon: "🚗", color: "#F59E0B", monthly_budget: 0.0 },
+    { name: "Hogar",      icon: "🏠", color: "#3B82F6", monthly_budget: 0.0 },
+    { name: "Salud",      icon: "💊", color: "#10B981", monthly_budget: 0.0 },
+    { name: "Ocio",       icon: "🎬", color: "#8B5CF6", monthly_budget: 0.0 },
+    { name: "Servicios",  icon: "💡", color: "#06B6D4", monthly_budget: 0.0 },
+    { name: "Compras",    icon: "🛍️", color: "#EC4899", monthly_budget: 0.0 },
+    { name: "Otros",      icon: "📦", color: "#6B7280", monthly_budget: 0.0 }
   ].freeze
 
   def self.from_omniauth(auth)

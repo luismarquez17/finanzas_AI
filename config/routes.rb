@@ -69,7 +69,6 @@ Rails.application.routes.draw do
   resources :recurring_expenses, only: %i[index create destroy] do
     post :apply, on: :member
   end
-  resources :exchange_rates
   resources :reports, only: [:index]
 
   # AI Chat & Copilot

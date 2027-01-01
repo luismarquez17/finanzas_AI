@@ -3,6 +3,8 @@
 class Category < ApplicationRecord
   belongs_to :workspace
   has_many :transactions, dependent: :nullify
+  has_many :recurring_expenses, dependent: :nullify
+  has_many :financial_commitments, dependent: :nullify
 
   validates :name, presence: true
 

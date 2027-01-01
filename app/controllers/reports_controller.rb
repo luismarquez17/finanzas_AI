@@ -5,7 +5,9 @@ require "csv"
 class ReportsController < ApplicationController
   def index
     @workspace = current_workspace
-    @month = params[:month] ? Date.parse(params[:month]) : Date.current
+    @month = parse_month(params[:month])
+    @prev_month = (@month - 1.month).strftime("%Y-%m")
+    @next_month = (@month + 1.month).strftime("%Y-%m")
     @transactions = @workspace.current_month_transactions(@month).chronological.includes(:category)
     @categories = @workspace.categories.order(:name)
     @rate = @workspace.active_usd_to_ves_rate
@@ -29,6 +31,14 @@ class ReportsController < ApplicationController
   end
 
   private
+
+  def parse_month(raw)
+    return Date.current if raw.blank?
+
+    raw.length == 7 ? Date.strptime(raw, "%Y-%m") : Date.parse(raw)
+  rescue ArgumentError
+    Date.current
+  end
 
   def generate_csv(transactions, rate)
     # UTF-8 BOM para que Excel abra acentos y caracteres especiales correctamente

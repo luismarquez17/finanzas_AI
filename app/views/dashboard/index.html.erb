@@ -36,11 +36,6 @@
         <span>Compromisos</span>
       <% end %>
 
-      <%= link_to reports_path, class: "px-3.5 py-2 rounded-xl bg-theme-sub border border-theme text-theme-secondary hover:text-white text-xs font-semibold flex items-center gap-1.5 transition", title: "Imprimir o exportar a Google Sheets" do %>
-        <span>🖨️</span>
-        <span class="hidden sm:inline">Hojas / Imprimir</span>
-      <% end %>
-
       <%= link_to new_transaction_path(type: "expense"), class: "px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-rose-500/20 active:scale-95 transition" do %>
         <span>−</span>
         <span>Gasto</span>
@@ -256,13 +251,13 @@
                id="converter-usd" 
                placeholder="USD $" 
                oninput="document.getElementById('converter-ves').value = (this.value * <%= @workspace.active_usd_to_ves_rate %>).toFixed(2)"
-               class="w-24 bg-theme-card border border-theme rounded-lg px-2 py-1 text-xs font-mono text-white focus:outline-none">
+               class="w-24 bg-theme-card border border-theme rounded-lg px-2 py-1 text-xs font-mono text-theme-primary focus:outline-none">
         <span class="text-theme-secondary font-bold">⇄</span>
         <input type="number" 
                id="converter-ves" 
                placeholder="Bs" 
                oninput="document.getElementById('converter-usd').value = (this.value / <%= @workspace.active_usd_to_ves_rate %>).toFixed(2)"
-               class="w-28 bg-theme-card border border-theme rounded-lg px-2 py-1 text-xs font-mono text-white focus:outline-none">
+               class="w-28 bg-theme-card border border-theme rounded-lg px-2 py-1 text-xs font-mono text-theme-primary focus:outline-none">
       </div>
     </div>
   </div>
@@ -393,7 +388,7 @@
         </div>
       <% else %>
         <div class="text-center py-12 px-6 rounded-3xl bg-theme-card border border-theme">
-          <div class="text-4xl mb-3">⚡</div>
+          <img src="/icon.png" alt="FinanzasAI" class="w-12 h-12 mx-auto rounded-2xl mb-3 border border-emerald-500/20">
           <h3 class="text-sm font-bold text-theme-primary">No hay movimientos registrados este mes</h3>
           <p class="text-xs text-theme-secondary mt-1 max-w-sm mx-auto">
             Usa el botón de <strong>Gemini</strong> por voz/texto o el botón de <strong>Gasto</strong> arriba para comenzar.
