@@ -72,7 +72,7 @@
                     data-action="click->notifications#togglePanel"
                     class="relative p-2 rounded-xl bg-theme-sub border border-theme hover:border-emerald-500/40 text-theme-primary transition cursor-pointer"
                     title="Recordatorios y sonido">
-              <span class="text-base">🔔</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
               <% if active_notifications.any? %>
                 <span data-notifications-target="badge" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center animate-pulse">
                   <%= active_notifications.size %>
@@ -175,19 +175,17 @@
             <% if current_user.super_admin? %>
               <%= turbo_stream_from "admin_payment_notifications" %>
               <%= link_to admin_root_path, class: "flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition #{controller_path.start_with?('admin/') ? 'bg-amber-500 text-slate-950 shadow-md' : 'text-amber-400 hover:bg-amber-500/10 border border-amber-500/20'}" do %>
-                <span>👑</span>
                 <span>Super Admin</span>
                 <%= render "admin/payment_reports/pending_badge", count: PaymentReport.pending.count %>
               <% end %>
             <% end %>
           </nav>
 
-          <!-- Botón Destacado de Gemini Chat Desktop -->
           <button id="desktop-ai-trigger"
                   type="button"
                   onclick="document.getElementById('ai-chat-drawer').classList.remove('hidden')"
                   class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-xs flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(16,185,129,0.4)] hover:shadow-[0_0_32px_rgba(16,185,129,0.65)] active:scale-95 transition cursor-pointer">
-            <span class="text-base">⚡</span>
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
             <span>Copiloto IA • Subir Factura</span>
           </button>
         </div>
@@ -197,11 +195,9 @@
           <!-- Acceso rápido: Ayuda y Pagar -->
           <div class="grid grid-cols-2 gap-2">
             <%= link_to support_whatsapp_url, target: "_blank", rel: "noopener", class: "flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-theme-sub border border-theme hover:border-emerald-500/40 text-xs font-bold text-emerald-400 transition" do %>
-              <span>💬</span>
               <span>Ayuda</span>
             <% end %>
             <%= link_to pricing_path, class: "flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-theme-sub border border-theme hover:border-amber-500/40 text-xs font-bold text-theme-primary transition" do %>
-              <span>💳</span>
               <span>Planes</span>
             <% end %>
           </div>
@@ -254,15 +250,15 @@
                     data-action="click->notifications#togglePanel"
                     class="relative p-1.5 rounded-xl bg-theme-sub border border-theme text-theme-primary"
                     title="Recordatorios">
-              <span class="text-xs">🔔</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
               <% if active_notifications.any? %>
                 <span data-notifications-target="badge" class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-rose-500 text-white text-[8px] font-black flex items-center justify-center animate-pulse">
                   <%= active_notifications.size %>
                 </span>
               <% end %>
             </button>
-            <%= link_to support_whatsapp_url, target: "_blank", rel: "noopener", class: "text-[11px] font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 px-2 py-1 rounded-xl hover:bg-emerald-500/25 transition", title: "Ayuda / Contáctanos" do %>
-              💬
+            <%= link_to support_whatsapp_url, target: "_blank", rel: "noopener", class: "text-[11px] font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 px-2.5 py-1 rounded-xl hover:bg-emerald-500/25 transition", title: "Ayuda / Contáctanos" do %>
+              Ayuda
             <% end %>
             <div class="text-[11px] font-mono font-bold bg-theme-sub px-2 py-1 rounded-xl border border-theme text-emerald-400">
               $1 = <%= current_workspace&.active_usd_to_ves_rate %> Bs
@@ -348,8 +344,7 @@
           <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-slate-950 opacity-60"></span>
           <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-slate-950"></span>
         </span>
-        <span class="text-base leading-none">⚡</span>
-        <span>IA • Registrar / Factura</span>
+        <span>Copiloto IA • Subir Factura</span>
       </button>
 
       <!-- ============================================== -->
@@ -363,15 +358,13 @@
           <!-- Chat Header -->
           <div class="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-theme flex items-center justify-between bg-theme-sub/60 shrink-0">
             <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-lg text-slate-950 font-bold shadow-md">
-                🤖
-              </div>
+              <img src="/icon.png" alt="FinanzasAI" class="w-9 h-9 rounded-2xl object-cover shadow-md border border-emerald-500/20">
               <div>
                 <h3 class="text-sm font-bold text-theme-primary flex items-center gap-1.5">
-                  Copiloto Gemini
+                  Asistente FinanzasAI
                   <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                 </h3>
-                <p class="text-[10px] text-theme-secondary">Registra gastos por voz/texto o pide consejos financieros</p>
+                <p class="text-[10px] text-theme-secondary">Registra facturas, voz o texto al instante</p>
               </div>
             </div>
 
@@ -384,12 +377,12 @@
           <div data-ai-chat-target="messages" class="flex-1 min-h-0 p-4 overflow-y-auto overflow-x-hidden space-y-3">
             <div class="flex justify-start">
               <div class="max-w-[85%] bg-theme-sub text-theme-primary rounded-2xl rounded-bl-none px-4 py-3 text-xs leading-relaxed border border-theme shadow-md">
-                👋 ¡Hola <%= current_user.name.presence || "bienvenido" %>! Soy tu copiloto <strong>Gemini</strong>.<br><br>
-                Puedo ayudarte con:
+                Hola <%= current_user.name.presence || "bienvenido" %>, soy tu asistente <strong>FinanzasAI</strong>.<br><br>
+                Puedes usarme para:
                 <ul class="list-disc list-inside mt-1.5 space-y-1 text-theme-secondary">
-                  <li><strong>📸 Sube cualquier documento:</strong> Facturas, tickets, cheques, Pago Móvil, Zelle o PDFs (se guarda la foto en el movimiento).</li>
-                  <li><strong>Registrar gastos o ingresos:</strong> <em>"Gasté 15$ en pizza y 120 bs en taxi"</em></li>
-                  <li><strong>Analizar tu presupuesto:</strong> <em>"¿Cuánto me queda para gastar hoy?"</em></li>
+                  <li><strong>Subir documentos:</strong> Facturas, tickets, cheques, Pago Móvil, Zelle o PDFs (el comprobante se guarda en el movimiento).</li>
+                  <li><strong>Registrar por texto o voz:</strong> <em>"Gasté $15 en almuerzo y 120 Bs en taxi"</em>.</li>
+                  <li><strong>Consultar tu saldo:</strong> <em>"¿Cuánto me queda libre para gastar hoy?"</em>.</li>
                 </ul>
               </div>
             </div>
@@ -442,7 +435,7 @@
       <div id="receipt-preview-modal" class="hidden fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 no-print" onclick="if(event.target===this) closeReceiptModal()">
         <div class="w-full max-w-lg bg-theme-card border border-theme rounded-3xl p-4 shadow-2xl space-y-3">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-theme-primary">🧾 Documento / Comprobante Guardado</span>
+            <span class="text-xs font-bold text-theme-primary">Documento / Comprobante Guardado</span>
             <button type="button" onclick="closeReceiptModal()" class="text-theme-secondary hover:text-white text-lg px-2 cursor-pointer">&times;</button>
           </div>
           <div id="receipt-preview-body" class="max-h-[75dvh] overflow-auto rounded-2xl bg-slate-950 flex items-center justify-center p-2"></div>
@@ -595,7 +588,7 @@
       <div id="receipt-preview-modal" class="hidden fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 no-print" onclick="if(event.target===this) closeReceiptModal()">
         <div class="w-full max-w-lg bg-theme-card border border-theme rounded-3xl p-4 shadow-2xl space-y-3">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-theme-primary">🧾 Documento / Comprobante Guardado</span>
+            <span class="text-xs font-bold text-theme-primary">Documento / Comprobante Guardado</span>
             <button type="button" onclick="closeReceiptModal()" class="text-theme-secondary hover:text-white text-lg px-2 cursor-pointer">&times;</button>
           </div>
           <div id="receipt-preview-body" class="max-h-[75dvh] overflow-auto rounded-2xl bg-slate-950 flex items-center justify-center p-2"></div>

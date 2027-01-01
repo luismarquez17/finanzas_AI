@@ -67,7 +67,7 @@
       <div class="flex flex-wrap gap-2">
         <% @creditor_totals.each do |person, total| %>
           <div class="px-3 py-1.5 rounded-xl bg-theme-sub border border-theme text-xs flex items-center gap-2">
-            <span>👤 <strong class="text-theme-primary"><%= person %></strong>:</span>
+            <span><strong class="text-theme-primary"><%= person %></strong>:</span>
             <strong class="font-mono text-rose-400"><%= format_dual_currency(total, @workspace.base_currency, @workspace) %></strong>
           </div>
         <% end %>
@@ -157,7 +157,6 @@
         <% end %>
       <% else %>
         <div class="text-center py-10 px-4 rounded-3xl bg-theme-card border border-theme">
-          <div class="text-3xl mb-2">🌿</div>
           <p class="text-xs font-semibold text-theme-primary">No tienes compromisos pendientes</p>
           <p class="text-[11px] text-theme-secondary mt-1">Si tienes algún pago futuro o deuda, anótalo a la derecha para calcular cuándo conviene pagarlo.</p>
         </div>

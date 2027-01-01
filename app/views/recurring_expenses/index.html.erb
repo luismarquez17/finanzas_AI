@@ -10,7 +10,7 @@
   <% if @total_accumulated_debt.positive? %>
     <div class="rounded-3xl border border-amber-500/40 bg-amber-500/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <div class="text-xs font-black text-amber-300">⏳ Deuda acumulada de períodos pasados sin registrar</div>
+        <div class="text-xs font-black text-amber-300">Deuda acumulada de períodos pasados sin registrar</div>
         <div class="text-[11px] text-amber-200/90 mt-0.5">
           Total acumulado pendiente: <strong class="font-mono"><%= format_dual_currency(@total_accumulated_debt, @workspace.base_currency, @workspace) %></strong>
         </div>
@@ -18,7 +18,7 @@
           <div class="flex flex-wrap gap-1.5 mt-2">
             <% @creditor_debts.each do |person, total| %>
               <span class="px-2.5 py-1 rounded-xl bg-slate-950/50 border border-amber-500/30 text-[11px] text-amber-200">
-                👤 <strong><%= person %></strong>: <span class="font-mono font-bold"><%= format_dual_currency(total, @workspace.base_currency, @workspace) %></span>
+                <strong><%= person %></strong>: <span class="font-mono font-bold"><%= format_dual_currency(total, @workspace.base_currency, @workspace) %></span>
               </span>
             <% end %>
           </div>
@@ -36,8 +36,8 @@
         <!-- Filtro de Frecuencia: Todos / Mensuales / Semanales -->
         <div class="inline-flex items-center gap-1 bg-theme-sub p-1 rounded-xl border border-theme">
           <%= link_to "Todos", recurring_expenses_path(frequency: "all"), class: "px-2.5 py-1 rounded-lg text-[11px] font-bold transition #{@frequency_filter == 'all' ? 'bg-theme-accent text-slate-950 shadow-sm' : 'text-theme-secondary hover:text-theme-primary'}" %>
-          <%= link_to "📅 Mensuales", recurring_expenses_path(frequency: "monthly"), class: "px-2.5 py-1 rounded-lg text-[11px] font-bold transition #{@frequency_filter == 'monthly' ? 'bg-theme-accent text-slate-950 shadow-sm' : 'text-theme-secondary hover:text-theme-primary'}" %>
-          <%= link_to "🗓️ Semanales", recurring_expenses_path(frequency: "weekly"), class: "px-2.5 py-1 rounded-lg text-[11px] font-bold transition #{@frequency_filter == 'weekly' ? 'bg-theme-accent text-slate-950 shadow-sm' : 'text-theme-secondary hover:text-theme-primary'}" %>
+          <%= link_to "Mensuales", recurring_expenses_path(frequency: "monthly"), class: "px-2.5 py-1 rounded-lg text-[11px] font-bold transition #{@frequency_filter == 'monthly' ? 'bg-theme-accent text-slate-950 shadow-sm' : 'text-theme-secondary hover:text-theme-primary'}" %>
+          <%= link_to "Semanales", recurring_expenses_path(frequency: "weekly"), class: "px-2.5 py-1 rounded-lg text-[11px] font-bold transition #{@frequency_filter == 'weekly' ? 'bg-theme-accent text-slate-950 shadow-sm' : 'text-theme-secondary hover:text-theme-primary'}" %>
         </div>
       </div>
 
@@ -67,7 +67,7 @@
                 <% missed = item.missed_periods_count %>
                 <% if missed > 0 %>
                   <div class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-[10px] font-bold text-amber-300">
-                    <span>⚠️ Debes <%= missed %> <%= item.weekly? ? "semana(s)" : "mes(es)" %>:</span>
+                    <span>Pendiente <%= missed %> <%= item.weekly? ? "semana(s)" : "mes(es)" %>:</span>
                     <span class="font-mono"><%= format_dual_currency(item.accumulated_debt, item.currency, @workspace) %></span>
                   </div>
                 <% end %>
@@ -116,11 +116,11 @@
             <div class="grid grid-cols-2 gap-2 bg-theme-sub p-1 rounded-2xl border border-theme">
               <label class="flex items-center justify-center gap-1.5 py-2 rounded-xl cursor-pointer transition text-xs font-bold has-[:checked]:bg-emerald-500/20 has-[:checked]:text-emerald-400 has-[:checked]:border has-[:checked]:border-emerald-500/30 text-theme-secondary">
                 <%= f.radio_button :frequency, "monthly", class: "sr-only", onchange: "toggleRecurringFrequency('monthly')" %>
-                <span>📅 Mensual</span>
+                <span>Mensual</span>
               </label>
               <label class="flex items-center justify-center gap-1.5 py-2 rounded-xl cursor-pointer transition text-xs font-bold has-[:checked]:bg-sky-500/20 has-[:checked]:text-sky-400 has-[:checked]:border has-[:checked]:border-sky-500/30 text-theme-secondary">
                 <%= f.radio_button :frequency, "weekly", class: "sr-only", onchange: "toggleRecurringFrequency('weekly')" %>
-                <span>🗓️ Semanal</span>
+                <span>Semanal</span>
               </label>
             </div>
           </div>

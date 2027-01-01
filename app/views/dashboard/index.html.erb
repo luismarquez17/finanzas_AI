@@ -21,18 +21,15 @@
       <!-- Edit Monthly Salary Button -->
       <button type="button" 
               onclick="document.getElementById('salary-modal').classList.remove('hidden')"
-              class="px-3.5 py-2 rounded-xl bg-theme-sub border border-theme hover:border-emerald-500/40 text-theme-secondary hover:text-theme-primary text-xs font-semibold flex items-center gap-1.5 transition">
-        <span>💵</span>
-        <span>Ajustar Sueldo: <strong>$<%= @workspace.monthly_salary.to_i %></strong></span>
+              class="px-3.5 py-2 rounded-xl bg-theme-sub border border-theme hover:border-emerald-500/40 text-theme-secondary hover:text-theme-primary text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+        <span>Sueldo: <strong class="text-theme-primary">$<%= @workspace.monthly_salary.to_i %></strong></span>
       </button>
 
       <%= link_to recurring_expenses_path, class: "px-3.5 py-2 rounded-xl bg-theme-sub border border-theme hover:border-emerald-500/40 text-theme-secondary hover:text-theme-primary text-xs font-semibold flex items-center gap-1.5 transition", title: "Pagos fijos en 1 clic" do %>
-        <span>🔁</span>
-        <span class="hidden sm:inline">Gastos Fijos</span>
+        <span>Gastos Fijos</span>
       <% end %>
 
-      <%= link_to commitments_path, class: "px-3.5 py-2 rounded-xl bg-theme-sub border border-theme hover:border-emerald-500/40 text-theme-secondary hover:text-theme-primary text-xs font-semibold flex items-center gap-1.5 transition", title: "Planificador inteligente de compromisos" do %>
-        <span>🤝</span>
+      <%= link_to commitments_path, class: "px-3.5 py-2 rounded-xl bg-theme-sub border border-theme hover:border-emerald-500/40 text-theme-secondary hover:text-theme-primary text-xs font-semibold flex items-center gap-1.5 transition", title: "Planificador de compromisos" do %>
         <span>Compromisos</span>
       <% end %>
 
@@ -51,16 +48,16 @@
   <!-- Banner de Automatización IA -->
   <div class="bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-sky-500/10 border border-emerald-500/30 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
     <div class="flex items-center gap-3">
-      <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-xl shrink-0">
-        📸
+      <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
       </div>
       <div>
-        <div class="text-xs sm:text-sm font-black text-theme-primary">Con solo subir tu factura, cheque o capture, la IA lo registra todo</div>
-        <div class="text-[11px] text-theme-secondary">Extrae monto, moneda, descripción, categoría y guarda la foto en el movimiento automáticamente.</div>
+        <div class="text-xs sm:text-sm font-black text-theme-primary">Registra cualquier gasto subiendo su factura, cheque o capture</div>
+        <div class="text-[11px] text-theme-secondary">La IA lee el monto, moneda y comercio automáticamente, y guarda la foto como respaldo.</div>
       </div>
     </div>
     <button type="button" onclick="document.getElementById('ai-chat-drawer').classList.remove('hidden')" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-md transition cursor-pointer">
-      ⚡ Subir Documento con IA
+      Subir Documento con IA
     </button>
   </div>
 
@@ -72,7 +69,6 @@
     <div id="kpi-salary" class="bg-theme-card border border-theme rounded-2xl p-4 shadow-sm relative overflow-hidden group hover:border-slate-700 transition">
       <div class="flex items-center justify-between text-xs text-theme-secondary mb-1.5">
         <span class="font-medium">Sueldo / Fondo Mensual</span>
-        <span class="text-base p-1.5 rounded-lg bg-theme-sub">💼</span>
       </div>
       <div class="text-xl sm:text-2xl font-black text-theme-primary font-mono tracking-tight">
         <%= format_dual_currency(@workspace.monthly_salary, @workspace.base_currency, @workspace) %>
@@ -93,7 +89,6 @@
     <div class="bg-theme-card border border-theme rounded-2xl p-4 shadow-sm relative overflow-hidden group hover:border-slate-700 transition">
       <div class="flex items-center justify-between text-xs text-theme-secondary mb-1.5">
         <span class="font-medium">Gastos Acumulados</span>
-        <span class="text-base p-1.5 rounded-lg bg-theme-sub text-rose-400">📉</span>
       </div>
       <div class="text-xl sm:text-2xl font-black text-rose-400 font-mono tracking-tight">
         <%= format_dual_currency(@total_expense, @workspace.base_currency, @workspace) %>
@@ -139,7 +134,6 @@
     <div id="kpi-allowance" class="bg-theme-card border border-theme rounded-2xl p-4 shadow-sm relative overflow-hidden group hover:border-slate-700 transition">
       <div class="flex items-center justify-between text-xs text-theme-secondary mb-1.5">
         <span class="font-medium">Gasto Diario Sugerido</span>
-        <span class="text-base p-1.5 rounded-lg bg-theme-sub">🎯</span>
       </div>
       <div class="text-xl sm:text-2xl font-black text-theme-accent font-mono tracking-tight">
         <%= format_dual_currency(allowance, @workspace.base_currency, @workspace) %>
@@ -160,8 +154,8 @@
   <!-- ============================================== -->
   <div class="bg-theme-card border border-theme rounded-2xl p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
     <div class="flex items-center gap-3 min-w-0">
-      <div class="w-10 h-10 rounded-xl bg-theme-sub border border-theme flex items-center justify-center text-xl shrink-0">
-        🍽️
+      <div class="w-10 h-10 rounded-xl bg-theme-sub border border-theme flex items-center justify-center text-emerald-400 shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
       </div>
       <div class="min-w-0">
         <div class="flex items-center gap-2 flex-wrap">
@@ -232,8 +226,8 @@
   <div id="dashboard-converter" class="bg-theme-card border border-theme rounded-2xl p-4 shadow-sm">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-theme-sub border border-theme flex items-center justify-center text-xl shrink-0">
-          🇻🇪
+        <div class="w-10 h-10 rounded-xl bg-theme-sub border border-theme flex items-center justify-center text-xs font-black font-mono text-emerald-400 shrink-0">
+          BCV
         </div>
         <div>
           <div class="text-xs font-bold text-theme-primary flex items-center gap-2">
@@ -376,7 +370,7 @@
                 </div>
                 <% if t.receipt_image_data.present? %>
                   <button type="button" data-receipt="<%= t.receipt_image_data %>" onclick="openReceiptModal(this.dataset.receipt)" class="px-2 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/25 text-[10px] font-bold cursor-pointer transition" title="Ver documento adjunto">
-                    🧾 Ver
+                    Comprobante
                   </button>
                 <% end %>
                 <%= link_to edit_transaction_path(t), class: "text-theme-secondary hover:text-emerald-400 p-1 rounded-lg hover:bg-theme-sub transition", title: "Editar" do %>
@@ -403,8 +397,8 @@
 <div id="salary-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
   <div class="w-full max-w-lg bg-theme-card border border-theme rounded-3xl p-5 shadow-2xl relative max-h-[85dvh] overflow-y-auto space-y-4">
       <div class="flex justify-between items-center">
-        <h3 class="text-sm font-black text-theme-primary flex items-center gap-2">
-          <span>💼</span> Configurar Sueldo y Fechas de Cobro
+        <h3 class="text-sm font-black text-theme-primary">
+          Configurar Sueldo y Fechas de Cobro
         </h3>
         <button type="button" onclick="document.getElementById('salary-modal').classList.add('hidden')" class="text-theme-secondary hover:text-theme-primary text-lg cursor-pointer">&times;</button>
       </div>
@@ -426,7 +420,7 @@
       <!-- Opción 2: Segmentar por días de cobro (15, 16, 30, etc.) -->
       <div class="bg-theme-sub/50 border border-theme rounded-2xl p-4 space-y-3">
         <div>
-          <div class="text-xs font-bold text-theme-primary">📅 Dividir sueldo por fechas de cobro</div>
+          <div class="text-xs font-bold text-theme-primary">Dividir sueldo por fechas de cobro</div>
           <p class="text-[11px] text-theme-secondary mt-0.5">
             Si te pagan en partes (ej. $140 el día 16 y $40 el día 30), agrégalas aquí para que la app sepa cuánto tienes <strong>hoy</strong> y cuánto falta por caer.
           </p>

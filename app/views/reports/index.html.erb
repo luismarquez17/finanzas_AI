@@ -21,14 +21,12 @@
 
     <div id="reports-export-actions" class="flex items-center gap-2 flex-wrap">
       <%= link_to reports_path(format: :csv, month: @month.strftime("%Y-%m-%d")), class: "px-3.5 py-2.5 rounded-xl bg-theme-sub border border-theme hover:border-emerald-500/40 text-theme-primary font-bold text-xs flex items-center gap-2 transition" do %>
-        <span>📥</span>
         <span>Descargar Excel (.csv)</span>
       <% end %>
 
       <button type="button"
               onclick="window.print()"
               class="px-4 py-2.5 rounded-xl bg-theme-accent hover:opacity-90 text-slate-950 font-bold text-xs flex items-center gap-2 shadow-lg shadow-emerald-500/20 active:scale-95 transition cursor-pointer">
-        <span>🖨️</span>
         <span>Imprimir / Guardar PDF</span>
       </button>
     </div>
