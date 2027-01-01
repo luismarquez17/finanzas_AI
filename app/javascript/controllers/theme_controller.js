@@ -2,9 +2,15 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["selector"]
+  static values = { signedIn: Boolean }
 
   connect() {
-    const savedTheme = localStorage.getItem("finanzas_ai_theme") || document.documentElement.dataset.theme || "cyber_emerald"
+    if (!this.signedInValue) {
+      this.applyTheme("cyber_emerald")
+      return
+    }
+
+    const savedTheme = document.documentElement.dataset.theme || localStorage.getItem("finanzas_ai_theme") || "cyber_emerald"
     this.applyTheme(savedTheme)
   }
 

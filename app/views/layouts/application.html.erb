@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" class="h-full" data-theme="<%= current_user&.theme_preference || 'cyber_emerald' %>" data-controller="theme">
+<html lang="es" class="h-full" data-theme="<%= user_signed_in? ? (current_user.theme_preference.presence || 'cyber_emerald') : 'cyber_emerald' %>" data-controller="theme" data-theme-signed-in-value="<%= user_signed_in? %>">
   <head>
     <title>FinanzasAI - Control Financiero Inteligente</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
