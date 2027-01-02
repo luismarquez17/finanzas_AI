@@ -19,6 +19,10 @@
     </div>
 
     <div class="flex items-center gap-2">
+      <button type="button" data-action="click->pwa-install#install" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-theme-sub border border-theme hover:border-emerald-500/40 text-xs font-bold text-emerald-400 transition cursor-pointer">
+        <span>📲</span>
+        <span>Instalar App</span>
+      </button>
       <%= link_to "Iniciar Sesión", new_user_session_path, class: "px-3.5 py-2 rounded-xl text-xs font-bold text-theme-secondary hover:text-theme-primary transition" %>
       <%= link_to "Probar Gratis", new_user_registration_path, class: "px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs shadow-lg shadow-emerald-500/20 transition" %>
     </div>

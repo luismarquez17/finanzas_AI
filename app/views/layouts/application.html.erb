@@ -32,7 +32,7 @@
     </style>
   </head>
 
-  <body data-controller="app-loader<%= ' notifications' if user_signed_in? %>"
+  <body data-controller="app-loader pwa-install<%= ' notifications' if user_signed_in? %>"
         <% if user_signed_in? %>
         data-notifications-enabled-value="<%= current_user.notifications_enabled? %>"
         data-notifications-alerts-value="<%= active_notifications.to_json %>"
@@ -192,7 +192,14 @@
 
         <!-- Footer Sidebar (Help, Plans & User) -->
         <div class="space-y-3 pt-4 border-t border-theme">
-          <!-- Acceso rápido: Ayuda y Pagar -->
+          <!-- Acceso rápido: Instalar App, Ayuda y Pagar -->
+          <button type="button"
+                  data-action="click->pwa-install#install"
+                  class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20 text-xs font-bold text-emerald-400 transition cursor-pointer">
+            <span>📲</span>
+            <span>Instalar App en Teléfono / PC</span>
+          </button>
+
           <div class="grid grid-cols-2 gap-2">
             <%= link_to support_whatsapp_url, target: "_blank", rel: "noopener", class: "flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-theme-sub border border-theme hover:border-emerald-500/40 text-xs font-bold text-emerald-400 transition" do %>
               <span>Ayuda</span>
@@ -620,5 +627,134 @@
         };
       </script>
     <% end %>
+
+    <!-- ============================================== -->
+    <!-- BANNER DISCRETO Y TUTORIAL VISUAL DE INSTALACIÓN PWA -->
+    <!-- ============================================== -->
+    <div data-pwa-install-target="banner"
+         class="hidden fixed bottom-20 md:bottom-5 left-3 right-3 md:left-auto md:right-5 md:w-88 z-40 bg-theme-card/95 backdrop-blur-xl border border-emerald-500/40 rounded-2xl p-3.5 shadow-2xl no-print">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="/icon.png" alt="FinanzasAI" class="w-9 h-9 rounded-xl object-cover shrink-0 border border-emerald-500/30">
+          <div class="min-w-0">
+            <div class="text-xs font-black text-theme-primary truncate">Instala FinanzasAI</div>
+            <div class="text-[10px] text-theme-secondary truncate">Úsala como app en tu pantalla</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" data-action="click->pwa-install#install" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-[11px] cursor-pointer transition">
+            Instalar
+          </button>
+          <button type="button" data-action="click->pwa-install#dismissBanner" class="p-1.5 text-theme-secondary hover:text-theme-primary text-xs cursor-pointer" title="Cerrar">
+            ✕
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Tutorial Detallado (iPhone y Android) -->
+    <div data-pwa-install-target="modal"
+         class="hidden fixed inset-0 z-[90] bg-slate-950/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
+      <div class="w-full max-w-md bg-theme-card border border-theme rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden animate-in slide-in-from-bottom duration-200">
+        <!-- Header Modal -->
+        <div class="px-5 py-4 border-b border-theme flex items-center justify-between bg-theme-sub/60">
+          <div class="flex items-center gap-3">
+            <img src="/icon.png" alt="FinanzasAI" class="w-9 h-9 rounded-xl object-cover border border-emerald-500/30">
+            <div>
+              <h3 class="text-sm font-black text-theme-primary">Descargar FinanzasAI en tu Teléfono</h3>
+              <p class="text-[11px] text-theme-secondary">Sigue 3 pasos rápidos, sin ocupar memoria</p>
+            </div>
+          </div>
+          <button type="button" data-action="click->pwa-install#closeModal" class="p-1.5 text-theme-secondary hover:text-theme-primary rounded-xl hover:bg-theme-sub transition cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="p-5 space-y-4">
+          <!-- Selector iPhone vs Android -->
+          <div class="grid grid-cols-2 gap-2 bg-theme-sub p-1 rounded-2xl border border-theme">
+            <button type="button" data-pwa-install-target="iosTab" data-action="click->pwa-install#switchToIOS">
+              🍎 iPhone / iPad
+            </button>
+            <button type="button" data-pwa-install-target="androidTab" data-action="click->pwa-install#switchToAndroid">
+              🤖 Android (Chrome)
+            </button>
+          </div>
+
+          <!-- Tutorial iPhone (Safari) -->
+          <div data-pwa-install-target="iosPanel" class="space-y-3 text-xs">
+            <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-2.5 text-[11px] text-amber-200">
+              💡 <strong>Importante:</strong> Si abriste este link desde Instagram o TikTok, primero toca <strong>•••</strong> arriba y elige <strong>"Abrir en Safari"</strong>.
+            </div>
+
+            <div class="flex items-start gap-3 bg-theme-sub/60 border border-theme rounded-2xl p-3">
+              <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 font-black flex items-center justify-center shrink-0">1</span>
+              <div>
+                <div class="font-bold text-theme-primary">Toca el botón "Compartir" en Safari</div>
+                <p class="text-[11px] text-theme-secondary mt-0.5">Es el ícono de cuadrado con flecha hacia arriba (<strong>⬆️</strong>) en la barra inferior.</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3 bg-theme-sub/60 border border-theme rounded-2xl p-3">
+              <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 font-black flex items-center justify-center shrink-0">2</span>
+              <div>
+                <div class="font-bold text-theme-primary">Elige "Agregar a inicio" (➕)</div>
+                <p class="text-[11px] text-theme-secondary mt-0.5">Desliza hacia abajo en el menú hasta ver <strong>Agregar a inicio</strong> y tócalo.</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3 bg-theme-sub/60 border border-theme rounded-2xl p-3">
+              <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 font-black flex items-center justify-center shrink-0">3</span>
+              <div>
+                <div class="font-bold text-theme-primary">Toca "Agregar" arriba a la derecha</div>
+                <p class="text-[11px] text-theme-secondary mt-0.5">¡Listo! Ya tendrás el ícono de <strong>FinanzasAI</strong> junto a tus demás apps.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tutorial Android (Chrome) -->
+          <div data-pwa-install-target="androidPanel" class="hidden space-y-3 text-xs">
+            <button type="button"
+                    data-pwa-install-target="nativeBtn"
+                    data-action="click->pwa-install#install"
+                    class="hidden w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs shadow-lg transition cursor-pointer">
+              ⚡ Instalar App Ahora en 1 Toque
+            </button>
+
+            <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-2.5 text-[11px] text-amber-200">
+              💡 <strong>Importante:</strong> Si vienes de Instagram o TikTok, toca <strong>⋮</strong> arriba y selecciona <strong>"Abrir en Chrome"</strong>.
+            </div>
+
+            <div class="flex items-start gap-3 bg-theme-sub/60 border border-theme rounded-2xl p-3">
+              <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 font-black flex items-center justify-center shrink-0">1</span>
+              <div>
+                <div class="font-bold text-theme-primary">Toca los 3 puntos (⋮) de Chrome</div>
+                <p class="text-[11px] text-theme-secondary mt-0.5">Están en la esquina superior derecha de tu pantalla.</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3 bg-theme-sub/60 border border-theme rounded-2xl p-3">
+              <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 font-black flex items-center justify-center shrink-0">2</span>
+              <div>
+                <div class="font-bold text-theme-primary">Toca "Instalar aplicación"</div>
+                <p class="text-[11px] text-theme-secondary mt-0.5">También puede decir <strong>"Agregar a la pantalla principal"</strong>.</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3 bg-theme-sub/60 border border-theme rounded-2xl p-3">
+              <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 font-black flex items-center justify-center shrink-0">3</span>
+              <div>
+                <div class="font-bold text-theme-primary">Confirma tocando "Instalar"</div>
+                <p class="text-[11px] text-theme-secondary mt-0.5">En 2 segundos aparecerá el ícono oficial de <strong>FinanzasAI</strong> en tu teléfono.</p>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" data-action="click->pwa-install#closeModal" class="w-full py-2.5 rounded-xl bg-theme-sub text-xs font-bold text-theme-secondary hover:text-theme-primary transition cursor-pointer">
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
   </body>
 </html>

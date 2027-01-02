@@ -44,6 +44,9 @@
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
+        <button type="button" data-action="click->pwa-install#openModal" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 hover:bg-emerald-500/25 text-emerald-400 text-xs font-bold transition cursor-pointer">
+          📲 Instalar App (iPhone / Android)
+        </button>
         <% if current_user.super_admin? %>
           <%= link_to "Panel Super Admin", admin_root_path, class: "px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-black transition" %>
         <% end %>
