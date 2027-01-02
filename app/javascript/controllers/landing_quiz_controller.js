@@ -14,8 +14,8 @@ const GOAL_LABELS = {
     summary: "Crearemos tu espacio 'Mi Negocio' separado de tus gastos personales, con lectura IA de facturas/recibos y reportes listos para imprimir."
   },
   sheets: {
-    title: "App + Google Sheets / Excel Automático",
-    summary: "Anota por voz, texto o foto en 3 segundos y descarga tu reporte en Excel (.csv), PDF o sincronízalo automáticamente con Google Sheets."
+    title: "Reportes en Excel (.csv) y PDF",
+    summary: "Anota por voz, texto o foto en 3 segundos y descarga tu estado de cuenta en Excel (.csv) o imprímelo en PDF cuando quieras."
   }
 }
 

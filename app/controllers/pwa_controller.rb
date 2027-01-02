@@ -8,7 +8,7 @@ class PwaController < ApplicationController
     render json: {
       name: "FinanzasAI",
       short_name: "FinanzasAI",
-      description: "Control financiero ultrarrápido con IA y Google Sheets",
+      description: "Control financiero inteligente con IA, lectura de facturas y reportes en Excel y PDF",
       start_url: "/",
       display: "standalone",
       background_color: "#0F172A",

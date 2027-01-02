@@ -54,13 +54,8 @@ const AREA_TOURS = {
   ],
   reports: [
     {
-      selectors: ["#sheets-sync-banner"],
-      title: "📊 Conexión con Google Sheets",
-      description: "Conecta tu hoja de cálculo en Google Drive para que cada gasto registrado se guarde automáticamente en Excel/Sheets."
-    },
-    {
       selectors: ["#reports-export-actions"],
-      title: "📥 Excel (.csv) e Impresión PDF",
+      title: "Excel (.csv) e Impresión PDF",
       description: "Descarga tu reporte mensual en formato Excel (.csv) o imprímelo limpio en PDF con un solo toque."
     }
   ],
@@ -73,7 +68,7 @@ const AREA_TOURS = {
     {
       selectors: ["#workspaces-list-section"],
       title: "🗂️ Espacios Separados",
-      description: "Separa tus finanzas personales de las de tu pareja, hogar o negocio. Cada espacio tiene su propia moneda, sueldo y Google Sheet."
+      description: "Separa tus finanzas personales de las de tu pareja, hogar o negocio. Cada espacio tiene su propia moneda, sueldo y categorías."
     },
     {
       selectors: ["#reset-tutorials-btn"],
